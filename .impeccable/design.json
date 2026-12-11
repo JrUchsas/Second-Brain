@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T18:36:00Z",
+  "title": "Design System: SecondBrain.ai",
+  "extensions": {
+    "colorMeta": {
+      "vermilion-stamp": {
+        "role": "primary",
+        "displayName": "Vermilion Stamp",
+        "canonical": "#C73827",
+        "tonalRamp": ["#3B100B", "#631B13", "#8D271B", "#A92D1F", "#C73827", "#E05240", "#F09B8F", "#FBEAE8"]
+      },
+      "brass-tab": {
+        "role": "secondary",
+        "displayName": "Brass Tab",
+        "canonical": "#D8780D",
+        "tonalRamp": ["#3D2103", "#643706", "#853E0D", "#B05D0A", "#D8780D", "#E7A95C", "#F3D3A6", "#FCF2E2"]
+      },
+      "slipbox-stone": {
+        "role": "neutral",
+        "displayName": "Slipbox Stone",
+        "canonical": "#EBEADB",
+        "tonalRamp": ["#141412", "#24231E", "#3E3E3B", "#6A6962", "#9E9B8E", "#CBC8BA", "#DFDCC9", "#EBEADB"]
+      },
+      "rag-card": {
+        "role": "neutral",
+        "displayName": "Rag Card Stock",
+        "canonical": "#F7F6EE",
+        "tonalRamp": ["#1C1B18", "#35332C", "#57554B", "#888578", "#BDBAA9", "#E6E3D6", "#F1EFE4", "#F7F6EE"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing hero display headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers and drawer headings." },
+      "title": { "displayName": "Title", "purpose": "Index card titles and workspace headings." },
+      "body": { "displayName": "Body", "purpose": "Serif reading copy, summaries, and Markdown notes (65–72ch)." },
+      "label": { "displayName": "Label", "purpose": "Catalog IDs, field stamps, tags, and tabular counts." }
+    },
+    "shadows": [
+      {
+        "name": "index-card-lift",
+        "value": "0 12px 28px rgba(24, 24, 27, 0.08)",
+        "purpose": "Primary ruled index cards, interactive drawer panels, and auth slips."
+      },
+      {
+        "name": "workspace-card-rest",
+        "value": "0 8px 20px rgba(24, 24, 27, 0.06)",
+        "purpose": "Cards inside the authenticated slipbox grid."
+      },
+      {
+        "name": "modal-overlay-lift",
+        "value": "0 18px 40px rgba(24, 24, 27, 0.20)",
+        "purpose": "Notebook creation and management modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-slip",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Drawer panel settle (cardSettle 260ms) and crisp button hover transitions (160ms)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "mobile-hero-stack", "value": "900px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Vermilion Primary CTA",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action trigger for starting a slipbox, capturing notes, and processing AI tasks.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Get Started</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; background-color: #C73827; color: #FAF7F0; border: 1px solid transparent; border-radius: 5px; padding: 10px 20px; font-family: 'Heebo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background-color: #A92D1F; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #C73827; outline-offset: 2px; }"
+    },
+    {
+      "name": "Archival Outline Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action button styled on rag card stock with hairline border.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Sign In</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; background-color: #F7F6EE; color: #0C0C0B; border: 1px solid #9E9B8E; border-radius: 5px; padding: 10px 18px; font-family: 'Heebo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { background-color: #EFECE0; } .ds-btn-secondary:focus-visible { outline: 2px solid #C73827; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ruled Zettelkasten Card",
+      "kind": "card",
+      "refersTo": "card-index",
+      "description": "Cataloged reference note card with vermilion ID header, ruled horizontal lines, serif summary, and tag strip.",
+      "html": "<article class=\"ds-card-index\"><div class=\"ds-card-head\"><span>CARD #042</span><span class=\"ds-card-status\">Completed</span></div><h3 class=\"ds-card-title\">Distributed Caching Notes</h3><p class=\"ds-card-body\">Adopt a cache-aside pattern with staggered TTLs to eliminate afternoon latency spikes.</p></article>",
+      "css": ".ds-card-index { background-color: #F7F6EE; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #E6E3D6 27px, #E6E3D6 28px); border: 1px solid #9E9B8E; border-radius: 8px; box-shadow: 0 8px 20px rgba(24, 24, 27, 0.06); overflow: hidden; max-width: 360px; } .ds-card-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #CBC8BA; font-family: 'Fira Code', monospace; font-size: 11px; color: #C73827; background: rgba(247, 246, 238, 0.85); } .ds-card-status { color: #1E5631; background: #EBF3EC; border: 1px solid #BBD3C0; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; } .ds-card-title { margin: 16px 20px 8px; font-family: 'Heebo', sans-serif; font-size: 18px; font-weight: 700; color: #0C0C0B; } .ds-card-body { margin: 0 20px 20px; font-family: 'Libre Caslon Text', Georgia, serif; font-size: 14px; line-height: 1.65; color: #3E3E3B; }"
+    },
+    {
+      "name": "Brass Slipbox Divider Tab",
+      "kind": "nav",
+      "refersTo": "tab-brass-active",
+      "description": "Physical brass-toned folder tab used on drawer selectors and notebook filter bars.",
+      "html": "<div class=\"ds-tab-rail\"><button type=\"button\" class=\"ds-tab ds-tab-active\">Instant Summarization</button><button type=\"button\" class=\"ds-tab\">Smart Tagging</button></div>",
+      "css": ".ds-tab-rail { display: flex; gap: 8px; border-bottom: 3px solid #D8780D; padding: 0 8px; } .ds-tab { padding: 8px 16px; border: 1px solid #853E0D; border-bottom: none; border-radius: 6px 6px 0 0; background-color: #E7A95C; color: #0C0C0B; font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; opacity: 0.78; transition: opacity 150ms ease, background-color 150ms ease; } .ds-tab-active { background-color: #D8780D; opacity: 1; } .ds-tab:hover { opacity: 1; }"
+    },
+    {
+      "name": "Catalog Tag Chip",
+      "kind": "chip",
+      "refersTo": "chip-tag",
+      "description": "Monospace clickable tag chip used inside card tag strips and related links.",
+      "html": "<a href=\"#tag\" class=\"ds-chip-tag\">#architecture</a>",
+      "css": ".ds-chip-tag { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; background-color: #F1EFE4; border: 1px solid #CBC8BA; font-family: 'Fira Code', monospace; font-size: 11.5px; color: #3E3E3B; text-decoration: none; transition: border-color 150ms ease, color 150ms ease; } .ds-chip-tag:hover { border-color: #C73827; color: #C73827; }"
+    },
+    {
+      "name": "Slipbox Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Crisp hairline form field with warm cream paper stock and vermilion focus ring.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Search notes or tags...\" />",
+      "css": ".ds-input { width: 100%; padding: 10px 12px; border: 1px solid #BDBAA9; border-radius: 4px; background-color: #FCFBF6; color: #0C0C0B; font-family: 'Heebo', sans-serif; font-size: 14px; } .ds-input::placeholder { color: #6A6962; } .ds-input:focus { outline: none; border-color: #C73827; box-shadow: 0 0 0 2px rgba(199, 56, 39, 0.2); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Brass-Tabbed Slipbox",
+    "overview": "SecondBrain.ai rejects the weightless purple-glow dark SaaS dashboard in favor of a physical Zettelkasten filing cabinet rendered for modern knowledge work. Raw unstructured notes arrive like torn pocket slips and settle into numbered, hairline-ruled rag-stock index cards cataloged with stamped vermilion identifiers (`CARD #042`) and notched brass drawer dividers.\n\nEvery interface honors both speed of capture and permanence of reading: workspace tables pair compact, tabular catalog controls with calm ~68ch serif reading columns in `Libre Caslon Text`. In evening sessions, the workspace shifts onto a matte carbon desk (`#141412` and `#1C1B18`) without reverting to generic blue-slate surfaces.",
+    "keyCharacteristics": [
+      "Archival paper ground (`paper-ground.png` seamless grain over `#EBEADB`) paired with ruled ivory index card stock (`#F7F6EE`).",
+      "Single bold vermilion stamp accent (`#C73827` light / `#E05240` dark) strictly reserved for primary actions and card IDs.",
+      "Physical brass divider tabs (`#E7A95C` / `#D8780D`) acting as drawer switchers on the landing mechanism and notebook filters in the workspace.",
+      "Three self-hosted typefaces (`Heebo`, `Libre Caslon Text`, `Fira Code`) with zero external font CDNs."
+    ],
+    "rules": [
+      {
+        "name": "The One Stamp Rule",
+        "body": "Vermilion (`#C73827`) marks primary actions and canonical catalog IDs only; secondary actions stay in quiet paper outlines so the focal trigger never competes with chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Monospace Rule",
+        "body": "Use `Fira Code` only for identifiers, tags, status stamps, code, and tabular counts (`font-variant-numeric: tabular-nums`), never as decorative chrome around narrative copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline First Rule",
+        "body": "Card boundaries rely on crisp `1px` borders and contrasting paper stocks; colored neon halos and zero-offset drop glows are prohibited.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve `1px` hairline borders and horizontal card ruling (`28px` pitch) as the structural skeleton of cards and drawers.",
+      "Do self-host `Heebo`, `Libre Caslon Text`, and `Fira Code` from `/fonts/*.woff2` without external font network requests.",
+      "Do keep dark-mode muted text at `#9A9688` or lighter on `#1C1B18` so contrast stays >=4.5:1 across placeholders and empty states.",
+      "Do pair inline crisp hairline SVGs (`1.6px–2px` stroke) consistently across navigation, empty states, and controls."
+    ],
+    "donts": [
+      "Don't apply gradient text (`bg-clip-text`), blurred neon halo blobs, or side accent stripes to cards or logos.",
+      "Don't use Unicode emojis (`📚`, `🕸️`, `🔍`, `💡`) in place of drawn SVG icons.",
+      "Don't invent placeholder customer testimonials, fake metrics, or pricing tiers not supported by `PRODUCT.md`."
+    ]
+  }
+}

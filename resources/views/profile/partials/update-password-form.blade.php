@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-lg font-bold text-gray-900 dark:text-slate-100">
+        <h2 class="text-lg font-bold text-carbon dark:text-[#F4F3EB]">
             {{ __('Update Password') }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600 dark:text-slate-400">
+        <p class="mt-1 text-sm text-ink-body dark:text-[#C5C1B4]">
             {{ __('Ensure your account is using a long, random password to stay secure.') }}
         </p>
     </header>
@@ -40,7 +40,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-slate-400"
+                    class="text-sm text-ink-body dark:text-[#C5C1B4]"
                 >{{ __('Saved.') }}</p>
             @endif
         </div>

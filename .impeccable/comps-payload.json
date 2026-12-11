@@ -1,0 +1,67 @@
+{
+  "title": "Approve a Zettelkasten composition for SecondBrain.ai",
+  "question": "Which composition should become the spatial spec? Use Steer to request changes, combine ideas, or note what feels right or off.",
+  "options": [
+    {
+      "id": "comp-1",
+      "label": "Option 1 · Draft Slip to Indexed Card",
+      "kicker": "DECISION COMP",
+      "thesis": "Centered editorial headline above a left-to-right raw slip -> ruled index card (#042) transformation, anchored by brass divider tabs at the fold.",
+      "palette": [
+        "#f7f5ef",
+        "#e5e2da",
+        "#18181b",
+        "#c93b2b",
+        "#d97706"
+      ],
+      "materials": [
+        "archival card stock",
+        "draft slip",
+        "amber-brass divider tabs"
+      ],
+      "viewport": "Symmetrical opening: headline -> draft slip arrow -> Card #042 -> 3 bottom brass tabs.",
+      "comp": ".impeccable/mocks/decision/model-pick.png"
+    },
+    {
+      "id": "comp-2",
+      "label": "Option 2 · Slipbox Stack & Live Capture Ledger",
+      "kicker": "VARIATION 02",
+      "thesis": "Asymmetric 42/58 split: live raw-thought input ledger on the left driving a stepped cascade of three linked, brass-tabbed index cards (#041 -> #042 -> #043) on the right.",
+      "palette": [
+        "#f7f5ef",
+        "#e5e2da",
+        "#18181b",
+        "#c93b2b",
+        "#d97706"
+      ],
+      "materials": [
+        "ruled ledger column",
+        "stepped tabbed cards",
+        "vermilion link vectors"
+      ],
+      "viewport": "Asymmetric split: left live capture box + Process Thought CTA; right 3-card Zettelkasten chain.",
+      "comp": ".impeccable/mocks/comp-2.png"
+    },
+    {
+      "id": "comp-3",
+      "label": "Option 3 · Monumental Master Catalog Sheet",
+      "kicker": "VARIATION 03",
+      "thesis": "The entire viewport is one monumental ruled catalog card topped by notched brass navigation tabs, a full-width headline, and a 3-column working ledger across the ruled lines.",
+      "palette": [
+        "#f7f5ef",
+        "#e5e2da",
+        "#18181b",
+        "#c93b2b",
+        "#d97706"
+      ],
+      "materials": [
+        "monumental ruled sheet",
+        "notched brass top tabs",
+        "punched rod-hole eyelet"
+      ],
+      "viewport": "Full-sheet catalog card: top brass tabs -> STOP FILING. START CONNECTING. -> 3-column ledger + link diagram.",
+      "comp": ".impeccable/mocks/comp-3.png"
+    }
+  ],
+  "steer": true
+}

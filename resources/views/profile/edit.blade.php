@@ -1,25 +1,25 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-bold text-xl text-gray-800 dark:text-slate-100 leading-tight">
+        <h2 class="font-sans font-bold text-xl text-carbon dark:text-[#F4F3EB] leading-tight">
             {{ __('Profile Settings') }}
         </h2>
     </x-slot>
 
-    <div class="py-12 bg-gray-50/50 dark:bg-slate-950 min-h-screen transition-colors duration-200">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-6 sm:p-8 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 shadow-sm rounded-2xl">
+    <div class="py-10 min-h-screen transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="p-6 sm:p-8 ruled-card border border-[#9E9B8E] dark:border-desk-rule rounded-lg">
                 <div class="max-w-xl">
                     @include('profile.partials.update-profile-information-form')
                 </div>
             </div>
 
-            <div class="p-6 sm:p-8 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 shadow-sm rounded-2xl">
+            <div class="p-6 sm:p-8 ruled-card border border-[#9E9B8E] dark:border-desk-rule rounded-lg">
                 <div class="max-w-xl">
                     @include('profile.partials.update-password-form')
                 </div>
             </div>
 
-            <div class="p-6 sm:p-8 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 shadow-sm rounded-2xl">
+            <div class="p-6 sm:p-8 ruled-card border border-[#9E9B8E] dark:border-desk-rule rounded-lg">
                 <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>

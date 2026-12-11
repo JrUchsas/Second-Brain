@@ -28,7 +28,7 @@ class OpenAIService
         // Auto-correct misspelled words and typos
         $correctedContent = $this->correctSpelling($clean);
 
-        $apiKey = config('services.openai.key') ?: env('OPENAI_API_KEY');
+        $apiKey = config('services.openai.key');
 
         if (! empty($apiKey)) {
             try {
@@ -127,18 +127,23 @@ class OpenAIService
             'business', 'fitness', 'health', 'shopping', 'software', 'programming', 'groceries',
         ];
 
-        $words = explode(' ', $text);
+        $words = preg_split('/\s+/', $text) ?: [];
         $corrected = [];
 
         foreach ($words as $word) {
-            $cleanWord = strtolower(trim($word, ".,!?\"'"));
-            if (isset($replacements[$cleanWord])) {
-                $corrected[] = $replacements[$cleanWord];
+            if (! preg_match('/^([^a-zA-Z0-9]*)([a-zA-Z0-9\'-]+)([^a-zA-Z0-9]*)$/', $word, $parts)) {
+                $corrected[] = $word;
 
                 continue;
             }
 
-            if (strlen($cleanWord) >= 4) {
+            [, $leading, $core, $trailing] = $parts;
+            $cleanWord = strtolower($core);
+            $replacement = null;
+
+            if (isset($replacements[$cleanWord])) {
+                $replacement = $replacements[$cleanWord];
+            } elseif (strlen($cleanWord) >= 4) {
                 $closest = null;
                 $shortest = 3;
 
@@ -150,11 +155,16 @@ class OpenAIService
                     }
                 }
 
-                if ($closest !== null) {
-                    $corrected[] = $closest;
+                $replacement = $closest;
+            }
 
-                    continue;
+            if ($replacement !== null) {
+                if (ctype_upper($core[0] ?? '')) {
+                    $replacement = ucfirst($replacement);
                 }
+                $corrected[] = $leading.$replacement.$trailing;
+
+                continue;
             }
 
             $corrected[] = $word;

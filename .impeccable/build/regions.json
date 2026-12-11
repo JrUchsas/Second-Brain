@@ -1,0 +1,161 @@
+{
+  "draft": false,
+  "regions": [
+    {
+      "id": "paper-ground",
+      "kind": "texture",
+      "pixelBox": { "x": 20, "y": 110, "w": 110, "h": 110 },
+      "note": "Warm archival slipbox stone ground texture (#ebeadb) with subtle paper fiber grain and zero ink"
+    },
+    {
+      "id": "header-bar",
+      "kind": "chrome",
+      "container": true,
+      "pixelBox": { "x": 0, "y": 0, "w": 1344, "h": 76 },
+      "note": "Full-width top navigation strip with subtle bottom hairline rule on slipbox stone"
+    },
+    {
+      "id": "brand-logo",
+      "kind": "control",
+      "parentId": "header-bar",
+      "pixelBox": { "x": 60, "y": 16, "w": 230, "h": 44 },
+      "note": "SecondBrain.ai line-art brain mark and bold geometric wordmark link"
+    },
+    {
+      "id": "nav-signin",
+      "kind": "control",
+      "parentId": "header-bar",
+      "pixelBox": { "x": 1018, "y": 18, "w": 76, "h": 36 },
+      "note": "Sign In text navigation link"
+    },
+    {
+      "id": "nav-cta",
+      "kind": "control",
+      "parentId": "header-bar",
+      "pixelBox": { "x": 1102, "y": 14, "w": 180, "h": 46 },
+      "note": "Vermilion Get Started rounded primary CTA button"
+    },
+    {
+      "id": "hero-headline",
+      "kind": "text",
+      "pixelBox": { "x": 376, "y": 142, "w": 592, "h": 118 },
+      "note": "Two-line centered carbon-black display headline: Rough Notes In. Indexed Knowledge Out."
+    },
+    {
+      "id": "hero-subtitle",
+      "kind": "text",
+      "pixelBox": { "x": 394, "y": 264, "w": 556, "h": 58 },
+      "note": "Two-line centered subtitle: An AI-powered slipbox that turns chaotic daily notes into interconnected, permanent reference cards."
+    },
+    {
+      "id": "draft-slip-paper",
+      "kind": "plate",
+      "pixelBox": { "x": 160, "y": 374, "w": 448, "h": 244 },
+      "note": "Torn-edge archival draft paper slip with subtle hand-drawn pencil tick marks on corners, empty inside for raw note text"
+    },
+    {
+      "id": "draft-label",
+      "kind": "text",
+      "pixelBox": { "x": 192, "y": 402, "w": 240, "h": 30 },
+      "note": "INPUT / UNSTRUCTURED NOTE monospace slip label"
+    },
+    {
+      "id": "draft-prose",
+      "kind": "text",
+      "pixelBox": { "x": 192, "y": 438, "w": 376, "h": 124 },
+      "note": "Raw unstructured note prose in typewriter monospace"
+    },
+    {
+      "id": "transform-arrow",
+      "kind": "chrome",
+      "pixelBox": { "x": 616, "y": 484, "w": 46, "h": 28 },
+      "note": "Minimalist gray right-pointing arrow connecting draft slip to index card"
+    },
+    {
+      "id": "index-card-shell",
+      "kind": "chrome",
+      "container": true,
+      "pixelBox": { "x": 674, "y": 356, "w": 512, "h": 292 },
+      "note": "Ruled archival index card container with warm off-white stock, horizontal line rules, and soft elevation shadow"
+    },
+    {
+      "id": "card-kicker",
+      "kind": "text",
+      "parentId": "index-card-shell",
+      "pixelBox": { "x": 698, "y": 380, "w": 295, "h": 22 },
+      "note": "SECOND BRAIN SYNTHESIS // ARCHIVE monospace header label"
+    },
+    {
+      "id": "card-id",
+      "kind": "text",
+      "parentId": "index-card-shell",
+      "pixelBox": { "x": 1068, "y": 380, "w": 96, "h": 22 },
+      "note": "Vermilion CARD #042 monospace stamp label"
+    },
+    {
+      "id": "card-title",
+      "kind": "text",
+      "parentId": "index-card-shell",
+      "pixelBox": { "x": 698, "y": 414, "w": 350, "h": 38 },
+      "note": "Distributed Caching Notes bold card title"
+    },
+    {
+      "id": "card-summary",
+      "kind": "text",
+      "parentId": "index-card-shell",
+      "pixelBox": { "x": 698, "y": 454, "w": 460, "h": 88 },
+      "note": "Three-line AI executive summary paragraph on ruled lines"
+    },
+    {
+      "id": "card-tag-1",
+      "kind": "control",
+      "parentId": "index-card-shell",
+      "reviewGroup": "card-tags",
+      "pixelBox": { "x": 698, "y": 544, "w": 114, "h": 28 },
+      "note": "#architecture rounded monospace tag badge"
+    },
+    {
+      "id": "card-tag-2",
+      "kind": "control",
+      "parentId": "index-card-shell",
+      "reviewGroup": "card-tags",
+      "pixelBox": { "x": 816, "y": 544, "w": 72, "h": 28 },
+      "note": "#redis rounded monospace tag badge"
+    },
+    {
+      "id": "card-links",
+      "kind": "text",
+      "parentId": "index-card-shell",
+      "pixelBox": { "x": 698, "y": 590, "w": 170, "h": 24 },
+      "note": "See also: #019, #031 cross-reference footer line"
+    },
+    {
+      "id": "brass-rail",
+      "kind": "chrome",
+      "container": true,
+      "pixelBox": { "x": 0, "y": 740, "w": 1344, "h": 16 },
+      "note": "Bottom amber-brass divider band anchoring the tab bar"
+    },
+    {
+      "id": "tab-summarize",
+      "kind": "control",
+      "reviewGroup": "divider-tabs",
+      "pixelBox": { "x": 386, "y": 708, "w": 208, "h": 36 },
+      "note": "Notched amber-brass divider tab labeled Instant Summarization"
+    },
+    {
+      "id": "tab-tagging",
+      "kind": "control",
+      "reviewGroup": "divider-tabs",
+      "pixelBox": { "x": 596, "y": 708, "w": 152, "h": 36 },
+      "note": "Notched amber-brass divider tab labeled Smart Tagging"
+    },
+    {
+      "id": "tab-linking",
+      "kind": "control",
+      "reviewGroup": "divider-tabs",
+      "pixelBox": { "x": 750, "y": 708, "w": 194, "h": 36 },
+      "note": "Notched amber-brass divider tab labeled Auto-Linked Notes"
+    }
+  ]
+}

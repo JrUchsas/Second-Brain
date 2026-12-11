@@ -2,23 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreNoteRequest;
+use App\Http\Requests\UpdateNoteNotebookRequest;
+use App\Http\Requests\UpdateNoteRequest;
 use App\Jobs\AnalyzeNote;
 use App\Models\Note;
-use App\Services\OpenAIService;
+use App\Models\Tag;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class NoteController extends Controller
 {
     /**
-     * Display a listing of the user's notes, filtered by notebook if selected.
+     * Display a listing of the user's notes, filtered by notebook or tag if selected.
      */
     public function index(Request $request): View
     {
         $notebookId = $request->query('notebook');
+        $activeTag = trim((string) $request->query('tag', ''));
 
         $query = auth()->user()
             ->notes()
@@ -28,13 +34,23 @@ class NoteController extends Controller
             $query->where('notebook_id', $notebookId);
         }
 
-        $notes = $query->latest()->get();
-        $notebooks = auth()->user()->notebooks()->get();
+        if ($activeTag !== '') {
+            $query->whereHas('tags', fn ($q) => $q->where('name', strtolower($activeTag)));
+        }
+
+        $notes = $query
+            ->orderByDesc('is_pinned')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $notebooks = auth()->user()->notebooks()->withCount('notes')->get();
 
         return view('notes.index', [
             'notes' => $notes,
             'notebooks' => $notebooks,
             'activeNotebookId' => $notebookId ? (int) $notebookId : null,
+            'activeTag' => $activeTag !== '' ? strtolower($activeTag) : null,
             'searchQuery' => null,
         ]);
     }
@@ -52,14 +68,11 @@ class NoteController extends Controller
     }
 
     /**
-     * Store a newly created note in storage and trigger asynchronous AI analysis.
+     * Store a newly created note in storage and queue asynchronous AI analysis.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreNoteRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'min:3'],
-            'notebook_id' => ['nullable', 'exists:notebooks,id'],
-        ]);
+        $validated = $request->validated();
 
         /** @var Note $note */
         $note = auth()->user()->notes()->create([
@@ -68,11 +81,7 @@ class NoteController extends Controller
             'status' => 'pending',
         ]);
 
-        dispatch(function () use ($note) {
-            $note->update(['status' => 'processing']);
-            sleep(1);
-            app(AnalyzeNote::class, ['note' => $note])->handle(app(OpenAIService::class));
-        })->afterResponse();
+        AnalyzeNote::dispatch($note);
 
         return redirect()
             ->route('notes.index')
@@ -84,7 +93,7 @@ class NoteController extends Controller
      */
     public function show(Note $note): View
     {
-        abort_if($note->user_id !== auth()->id(), 403);
+        $this->authorize('view', $note);
 
         $note->load(['tags', 'linkedNotes', 'notebook']);
         $notebooks = auth()->user()->notebooks()->get();
@@ -96,15 +105,139 @@ class NoteController extends Controller
     }
 
     /**
+     * Show the form for editing the specified note.
+     */
+    public function edit(Note $note): View
+    {
+        $this->authorize('update', $note);
+
+        $note->load(['tags', 'notebook']);
+        $notebooks = auth()->user()->notebooks()->get();
+
+        return view('notes.edit', [
+            'note' => $note,
+            'notebooks' => $notebooks,
+        ]);
+    }
+
+    /**
+     * Update the specified note in storage and optionally re-run AI analysis.
+     */
+    public function update(UpdateNoteRequest $request, Note $note): RedirectResponse
+    {
+        $validated = $request->validated();
+        $reanalyze = (bool) ($validated['reanalyze'] ?? false);
+        $title = isset($validated['title']) && trim($validated['title']) !== ''
+            ? trim($validated['title'])
+            : null;
+
+        $note->update([
+            'title' => $title,
+            'content' => $validated['content'],
+            'notebook_id' => $validated['notebook_id'] ?? null,
+            'status' => $reanalyze ? 'pending' : $note->status,
+        ]);
+
+        if (! $reanalyze) {
+            $tagIds = $this->parseTagIds((string) ($validated['tags'] ?? ''));
+            $note->tags()->sync($tagIds);
+            $note->load('tags');
+            $note->syncBidirectionalLinks();
+            $note->searchable();
+
+            return redirect()
+                ->route('notes.show', $note)
+                ->with('status', 'Note updated successfully!');
+        }
+
+        AnalyzeNote::dispatch($note, refreshTitle: $title === null);
+
+        return redirect()
+            ->route('notes.show', $note)
+            ->with('status', 'Note saved and queued for AI re-analysis.');
+    }
+
+    /**
+     * Re-run AI analysis on an existing note.
+     */
+    public function reanalyze(Note $note): RedirectResponse
+    {
+        $this->authorize('update', $note);
+
+        $note->update(['status' => 'pending']);
+
+        AnalyzeNote::dispatch($note, refreshTitle: true);
+
+        return redirect()
+            ->route('notes.show', $note)
+            ->with('status', 'Note queued for fresh AI analysis.');
+    }
+
+    /**
+     * Toggle the pinned state of a note.
+     */
+    public function togglePin(Note $note): RedirectResponse
+    {
+        $this->authorize('update', $note);
+
+        $note->update(['is_pinned' => ! $note->is_pinned]);
+
+        return redirect()
+            ->back()
+            ->with('status', $note->is_pinned ? 'Note pinned to top.' : 'Note unpinned.');
+    }
+
+    /**
+     * Export the note as a downloadable Markdown file.
+     */
+    public function export(Note $note): Response
+    {
+        $this->authorize('view', $note);
+
+        $note->load(['tags', 'notebook']);
+
+        $title = $note->title ?: 'Untitled Note';
+        $tags = $note->tags->pluck('name')->map(fn (string $t) => "#{$t}")->implode(' ');
+        $lines = ["# {$title}", ''];
+
+        if ($note->notebook) {
+            $lines[] = "**Notebook:** {$note->notebook->name}";
+        }
+        if ($tags !== '') {
+            $lines[] = "**Tags:** {$tags}";
+        }
+        $lines[] = "**Created:** {$note->created_at->toDateTimeString()}";
+        $lines[] = '';
+
+        if (! empty($note->summary)) {
+            $lines[] = '> **AI Summary:** '.$note->summary;
+            $lines[] = '';
+        }
+
+        $lines[] = $note->content;
+
+        if (! empty($note->ai_ideas)) {
+            $lines[] = '';
+            $lines[] = '---';
+            $lines[] = '### AI Generated Ideas & Key Takeaways';
+            $lines[] = '';
+            $lines[] = $note->ai_ideas;
+        }
+
+        $filename = Str::slug($title ?: 'note-'.$note->id).'.md';
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/markdown; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    /**
      * Move an existing note to a different notebook.
      */
-    public function updateNotebook(Note $note, Request $request): JsonResponse|RedirectResponse
+    public function updateNotebook(Note $note, UpdateNoteNotebookRequest $request): JsonResponse|RedirectResponse
     {
-        abort_if($note->user_id !== auth()->id(), 403);
-
-        $validated = $request->validate([
-            'notebook_id' => ['nullable', 'exists:notebooks,id'],
-        ]);
+        $validated = $request->validated();
 
         $note->update([
             'notebook_id' => $validated['notebook_id'] ?: null,
@@ -125,7 +258,7 @@ class NoteController extends Controller
      */
     public function status(Note $note): JsonResponse
     {
-        abort_if($note->user_id !== auth()->id(), 403);
+        $this->authorize('view', $note);
 
         $note->load(['tags', 'notebook']);
 
@@ -144,27 +277,49 @@ class NoteController extends Controller
      */
     public function graph(): View
     {
-        return view('graph');
+        $notebooks = auth()->user()->notebooks()->get();
+
+        return view('graph', [
+            'notebooks' => $notebooks,
+        ]);
     }
 
     /**
      * Return nodes and edges for the Knowledge Graph visualization.
      */
-    public function graphData(): JsonResponse
+    public function graphData(Request $request): JsonResponse
     {
-        $notes = auth()->user()->notes()->with(['tags', 'linkedNotes', 'notebook'])->get();
+        $notebookId = $request->query('notebook');
+
+        $notesQuery = auth()->user()
+            ->notes()
+            ->with(['tags', 'linkedNotes', 'notebook']);
+
+        if (! empty($notebookId)) {
+            $notesQuery->where('notebook_id', $notebookId);
+        }
+
+        $notes = $notesQuery->get();
+        $visibleNoteIds = $notes->pluck('id')->flip();
 
         $nodes = [];
         $edges = [];
         $addedTagIds = [];
+        $addedLinkPairs = [];
 
         foreach ($notes as $note) {
+            $noteColor = $note->notebook ? $note->notebook->hexColor() : '#6366f1';
+
             $nodes[] = [
                 'id' => 'note_'.$note->id,
-                'label' => $note->title ?? 'Untitled Note',
+                'label' => Str::limit($note->title ?? 'Untitled Note', 36),
+                'full_title' => $note->title ?? 'Untitled Note',
+                'summary' => $note->summary ?? Str::limit($note->content, 140),
+                'notebook' => $note->notebook?->name,
+                'tags' => $note->tags->pluck('name')->all(),
                 'group' => 'notes',
                 'note_id' => $note->id,
-                'color' => '#6366f1',
+                'color' => $noteColor,
                 'shape' => 'dot',
                 'size' => 20,
             ];
@@ -175,6 +330,7 @@ class NoteController extends Controller
                     $nodes[] = [
                         'id' => $tagNodeId,
                         'label' => '#'.$tag->name,
+                        'tag_name' => $tag->name,
                         'group' => 'tags',
                         'color' => '#10b981',
                         'shape' => 'ellipse',
@@ -191,14 +347,22 @@ class NoteController extends Controller
             }
 
             foreach ($note->linkedNotes as $linked) {
-                if ($note->id < $linked->id) {
-                    $edges[] = [
-                        'from' => 'note_'.$note->id,
-                        'to' => 'note_'.$linked->id,
-                        'color' => ['color' => '#6366f1', 'highlight' => '#4f46e5'],
-                        'width' => 2,
-                    ];
+                if (! isset($visibleNoteIds[$linked->id])) {
+                    continue;
                 }
+
+                $pairKey = min($note->id, $linked->id).'_'.max($note->id, $linked->id);
+                if (isset($addedLinkPairs[$pairKey])) {
+                    continue;
+                }
+
+                $addedLinkPairs[$pairKey] = true;
+                $edges[] = [
+                    'from' => 'note_'.$note->id,
+                    'to' => 'note_'.$linked->id,
+                    'color' => ['color' => '#6366f1', 'highlight' => '#4f46e5'],
+                    'width' => 2,
+                ];
             }
         }
 
@@ -209,48 +373,60 @@ class NoteController extends Controller
     }
 
     /**
-     * Search user's notes across title, summary, content, and tags.
+     * Search user's notes across title, summary, content, ai_ideas, and tags.
      */
     public function search(Request $request): View
     {
         $query = trim((string) $request->input('q'));
-        $notebooks = auth()->user()->notebooks()->get();
+        $notebooks = auth()->user()->notebooks()->withCount('notes')->get();
 
-        if (empty($query)) {
+        if ($query === '') {
+            $notes = auth()->user()
+                ->notes()
+                ->with(['tags', 'linkedNotes', 'notebook'])
+                ->orderByDesc('is_pinned')
+                ->latest()
+                ->paginate(12)
+                ->withQueryString();
+
             return view('notes.index', [
-                'notes' => auth()->user()->notes()->with(['tags', 'linkedNotes', 'notebook'])->latest()->get(),
+                'notes' => $notes,
                 'notebooks' => $notebooks,
                 'activeNotebookId' => null,
+                'activeTag' => null,
                 'searchQuery' => null,
             ]);
         }
 
-        $notes = Note::search($query)
+        $matchingIds = Note::search($query)
             ->where('user_id', auth()->id())
-            ->get();
+            ->keys()
+            ->all();
 
-        if ($notes->isEmpty()) {
-            $notes = auth()->user()
-                ->notes()
-                ->with(['tags', 'linkedNotes', 'notebook'])
-                ->where(function ($q) use ($query) {
-                    $q->where('title', 'like', "%{$query}%")
-                        ->orWhere('summary', 'like', "%{$query}%")
-                        ->orWhere('content', 'like', "%{$query}%")
-                        ->orWhereHas('tags', function ($tagQuery) use ($query) {
-                            $tagQuery->where('name', 'like', "%{$query}%");
-                        });
-                })
-                ->latest()
-                ->get();
-        } else {
-            $notes->load(['tags', 'linkedNotes', 'notebook']);
-        }
+        $notesQuery = auth()->user()
+            ->notes()
+            ->with(['tags', 'linkedNotes', 'notebook'])
+            ->where(function ($q) use ($query, $matchingIds) {
+                if (! empty($matchingIds)) {
+                    $q->whereIn('id', $matchingIds)->orWhere(function ($sub) use ($query) {
+                        $this->applyLikeSearch($sub, $query);
+                    });
+                } else {
+                    $this->applyLikeSearch($q, $query);
+                }
+            });
+
+        $notes = $notesQuery
+            ->orderByDesc('is_pinned')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
         return view('notes.index', [
             'notes' => $notes,
             'notebooks' => $notebooks,
             'activeNotebookId' => null,
+            'activeTag' => null,
             'searchQuery' => $query,
         ]);
     }
@@ -260,12 +436,48 @@ class NoteController extends Controller
      */
     public function destroy(Note $note): RedirectResponse
     {
-        abort_if($note->user_id !== auth()->id(), 403);
+        $this->authorize('delete', $note);
 
         $note->delete();
 
         return redirect()
             ->route('notes.index')
             ->with('status', 'Note deleted successfully.');
+    }
+
+    /**
+     * Apply SQL LIKE filters across searchable note fields and tags.
+     */
+    protected function applyLikeSearch(Builder $queryBuilder, string $term): void
+    {
+        $queryBuilder->where('title', 'like', "%{$term}%")
+            ->orWhere('summary', 'like', "%{$term}%")
+            ->orWhere('content', 'like', "%{$term}%")
+            ->orWhere('ai_ideas', 'like', "%{$term}%")
+            ->orWhereHas('tags', function ($tagQuery) use ($term) {
+                $tagQuery->where('name', 'like', "%{$term}%");
+            });
+    }
+
+    /**
+     * Parse a comma-separated tag list into persisted Tag IDs.
+     *
+     * @return list<int>
+     */
+    protected function parseTagIds(string $rawTags): array
+    {
+        $names = array_filter(array_unique(array_map(
+            fn (string $tag): string => ltrim(trim(strtolower($tag)), '#'),
+            explode(',', $rawTags)
+        )));
+
+        $tagIds = [];
+        foreach ($names as $name) {
+            if ($name !== '') {
+                $tagIds[] = Tag::firstOrCreate(['name' => Str::limit($name, 50, '')])->id;
+            }
+        }
+
+        return $tagIds;
     }
 }

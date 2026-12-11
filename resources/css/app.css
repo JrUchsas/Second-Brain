@@ -1,3 +1,201 @@
+@font-face {
+    font-family: 'Heebo';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('/fonts/heebo-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D8-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Heebo';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('/fonts/heebo-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Fira Code';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/fira-code-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D8-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Fira Code';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/fira-code-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Libre Caslon Text';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/libre-caslon-text-400-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D8-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Libre Caslon Text';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/libre-caslon-text-400-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Libre Caslon Text';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/libre-caslon-text-700-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D8-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Libre Caslon Text';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/libre-caslon-text-700-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --sb-ground: #EBEADB;
+        --sb-card: #F7F6EE;
+        --sb-ink: #0C0C0B;
+        --sb-vermilion: #C73827;
+        --sb-brass: #D8780D;
+        color-scheme: light;
+    }
+
+    .dark {
+        --sb-ground: #141412;
+        --sb-card: #1C1B18;
+        --sb-ink: #F4F3EB;
+        --sb-vermilion: #E05240;
+        --sb-brass: #E7A95C;
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: var(--sb-ground);
+        color: var(--sb-ink);
+    }
+
+    ::selection {
+        background-color: rgba(216, 120, 13, 0.24);
+        color: inherit;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--sb-vermilion);
+        outline-offset: 2px;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.slipbox-ground {
+    background-color: #EBEADB;
+    background-image: url('/assets/plates/paper-ground.png');
+    background-repeat: repeat;
+    background-size: 220px 220px;
+}
+
+.dark .slipbox-ground {
+    background-color: #141412;
+    background-image: none;
+}
+
+.ruled-card {
+    background-color: #FCFBF7;
+}
+
+.dark .ruled-card {
+    background-color: #1C1B18;
+}
+
+.markdown-body {
+    @apply font-serif text-[#181816] dark:text-[#EAE7DC] leading-[1.78] space-y-4;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+    @apply font-sans font-bold text-[#0C0C0B] dark:text-[#F4F3EB] tracking-tight mt-7 mb-2;
+}
+
+.markdown-body h1 {
+    @apply text-2xl;
+}
+
+.markdown-body h2 {
+    @apply text-xl;
+}
+
+.markdown-body h3 {
+    @apply text-lg;
+}
+
+.markdown-body p {
+    @apply leading-[1.78];
+}
+
+.markdown-body ul {
+    @apply list-disc pl-6 space-y-1.5;
+}
+
+.markdown-body ol {
+    @apply list-decimal pl-6 space-y-1.5;
+}
+
+.markdown-body li > strong {
+    @apply text-[#0C0C0B] dark:text-[#F4F3EB];
+}
+
+.markdown-body blockquote {
+    @apply border-l-2 border-[#C73827] dark:border-[#E05240] pl-4 italic text-[#4B4942] dark:text-[#C5C1B4] bg-[#F1EFE4] dark:bg-[#24231E] py-2.5 pr-3 rounded-r;
+}
+
+.markdown-body code {
+    @apply px-1.5 py-0.5 rounded bg-[#EFECE0] dark:bg-[#26251F] border border-[#CBC8BA] dark:border-[#3A3830] text-[#9E2B1E] dark:text-[#E7A95C] text-[0.875em] font-mono;
+}
+
+.markdown-body pre {
+    @apply p-4 rounded-md bg-[#181715] text-[#F4F3EB] border border-[#35332C] overflow-x-auto text-sm font-mono;
+}
+
+.markdown-body pre code {
+    @apply bg-transparent border-0 p-0 text-inherit;
+}
+
+.markdown-body a {
+    @apply text-[#C73827] dark:text-[#E05240] underline underline-offset-2 hover:text-[#9E2B1E] dark:hover:text-[#F17C6D];
+}
+
+.markdown-body hr {
+    @apply border-[#CBC8BA] dark:border-[#35332C] my-6;
+}

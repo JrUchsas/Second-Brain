@@ -1,0 +1,241 @@
+{
+  "title": "Choose the visual world for SecondBrain.ai",
+  "question": "The roll assigned Cartographic Survey Sheet. Keep it, pick an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Cartographic Survey Sheet",
+      "kicker": "THE ROLL",
+      "lineage": "topographic field surveys and triangulation ledgers",
+      "thesis": "Knowledge mapped as a surveyed terrain where raw field notes become triangulated landmarks.",
+      "palette": [
+        "#f3f4f1",
+        "#161d1a",
+        "#d9481f",
+        "#0f766e"
+      ],
+      "materials": [
+        "survey linen",
+        "coordinate hairlines",
+        "vermilion triangulation ink"
+      ],
+      "viewport": "A full-bleed survey sheet with a live raw-thought-to-triangulated-graph transformation cutting diagonally across the opening coordinate grid.",
+      "risk": "Can feel overly technical if the prose typography is starved of warmth.",
+      "raised": [
+        {
+          "from": "challenger-linocut",
+          "raise": "Committed to high-contrast charcoal ink and commanding display scale rather than timid SaaS badges."
+        },
+        {
+          "from": "challenger-chaekgeori",
+          "raise": "Every note and notebook container is bounded by crisp edge-ruled compartments with zero soft drop shadows."
+        },
+        {
+          "from": "challenger-minihompy",
+          "raise": "Live capture state and link counts sit as honest coordinate micro-chrome across the sheet header."
+        }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.png"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Zettelkasten Index Card",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Luhmann slipbox cards and brass-tabbed catalog drawers",
+      "thesis": "Every thought filed on a numbered index card with hand-stamped cross-references.",
+      "palette": [
+        "#f7f5ef",
+        "#18181b",
+        "#c93b2b",
+        "#d97706"
+      ],
+      "materials": [
+        "archival card stock",
+        "notched guide tabs",
+        "stamp ink"
+      ],
+      "viewport": "A desk-scale slipbox header and live sample card showing raw prose stamped with a title, summary, and #ID links.",
+      "risk": "Familiar PKM referent—note apps often reach for index-card metaphors.",
+      "comp": ".impeccable/mocks/decision/model-pick.png"
+    },
+    {
+      "id": "challenger-miura",
+      "kind": "challenger",
+      "catalogId": "paper-folds-pleats-deployable-miura-orbit-sheet",
+      "label": "Deployable Miura Sheet",
+      "verdict": "competitive",
+      "lineage": "aerospace deployable crease sheets",
+      "thesis": "A compact raw-note packet that unfolds along scored creases into summary, ideas, and linked notes.",
+      "palette": [
+        "#ffffff",
+        "#111827",
+        "#d4af37",
+        "#94a3b8"
+      ],
+      "materials": [
+        "matte scored paper",
+        "gold foil seal",
+        "crease hairlines"
+      ],
+      "viewport": "A folded capture packet opening across diagonal mountain-and-valley creases into structured note cells.",
+      "case": "Holds product clarity: compact raw input unfolding into structured metadata maps cleanly to AnalyzeNote; narrower appeal than survey maps.",
+      "risk": "Diagonal crease geometry can crowd long-form reading if over-applied inside the editor.",
+      "comp": ".impeccable/mocks/decision/challenger-miura.png",
+      "hero": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet.webp"
+    },
+    {
+      "id": "challenger-collider",
+      "kind": "challenger",
+      "catalogId": "scientific-notation-particle-detector-event-display",
+      "label": "Collider Event Display",
+      "verdict": "competitive",
+      "lineage": "physics detector cross-section readouts",
+      "thesis": "Each captured thought triggers a live collision trace radiating tags and linked notes outward.",
+      "palette": [
+        "#0b0f14",
+        "#38bdf8",
+        "#facc15",
+        "#ef4444"
+      ],
+      "materials": [
+        "vacuum dark ground",
+        "detector ring hairlines",
+        "signal trace vectors"
+      ],
+      "viewport": "A concentric detector cross-section where a raw note sits at beamline center with tagged link tracks radiating outward.",
+      "case": "Holds audience identification for developers and STEM researchers; trades calm reading comfort for high-intensity telemetry.",
+      "risk": "Dark instrument intensity can overwhelm long-form reading surfaces unless dialed back inside notes.",
+      "comp": ".impeccable/mocks/decision/challenger-collider.png",
+      "hero": "https://impeccable.style/worlds/cards/scientific-notation-particle-detector-event-display-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/scientific-notation-particle-detector-event-display.webp"
+    },
+    {
+      "id": "challenger-alphabet",
+      "kind": "challenger",
+      "catalogId": "dream-surreal-impossible-worlds-alphabet-storm",
+      "label": "Alphabet Storm",
+      "verdict": "competitive",
+      "lineage": "kinetic typography and concrete poetry fields",
+      "thesis": "Loose words condense across open paper into sharp titles, summaries, and semantic connections.",
+      "palette": [
+        "#ffffff",
+        "#0f172a",
+        "#94a3b8",
+        "#cbd5e1"
+      ],
+      "materials": [
+        "stark white paper",
+        "variable grotesk ink",
+        "silver transformation highlights"
+      ],
+      "viewport": "Scattered raw phrases condensing across the upper field into a crisp title, two-line summary, and tag links.",
+      "case": "Holds product clarity by dramatizing raw-text-to-structure directly in typography; offers less spatial structure for notebooks.",
+      "risk": "Monochrome severity needs restrained color accents to keep graph and notebook states distinguishable.",
+      "comp": ".impeccable/mocks/decision/challenger-alphabet.png",
+      "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-alphabet-storm-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-alphabet-storm.webp"
+    },
+    {
+      "id": "challenger-linocut",
+      "kind": "challenger",
+      "catalogId": "posters-covers-sleeves-taller-grafica-linocut",
+      "label": "Workshop Linocut",
+      "verdict": "declined",
+      "lineage": "relief-printed strike and literacy broadsides",
+      "thesis": "Monolithic black relief ink and hand-carved demand lettering on newsprint.",
+      "palette": [
+        "#f2e9d8",
+        "#141414"
+      ],
+      "materials": [
+        "newsprint",
+        "black relief ink"
+      ],
+      "viewport": "Carved display block filling three-quarters of the sheet.",
+      "case": "Fails both axes: protest broadside tone clashes with research note-taking and leaves little room for the AI pipeline.",
+      "kept": "Committed to high-contrast ink and commanding display scale rather than timid SaaS badges.",
+      "risk": "Confrontational tone clashes with quiet study.",
+      "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-taller-grafica-linocut-hero.webp"
+    },
+    {
+      "id": "challenger-chaekgeori",
+      "kind": "challenger",
+      "catalogId": "graphic-worlds-publishing-chaekgeori-reverse-perspective",
+      "label": "Chaekgeori Cabinet",
+      "verdict": "declined",
+      "lineage": "reverse-perspective painted scholar screens",
+      "thesis": "Scholarly shelf compartments widening toward the viewer in flat mineral pigment.",
+      "palette": [
+        "#f3efe2",
+        "#2f6f5e",
+        "#b93b2d"
+      ],
+      "materials": [
+        "silk ground",
+        "mineral pigment",
+        "crisp outlines"
+      ],
+      "viewport": "Stacked reverse-perspective shelf boxes holding study artifacts.",
+      "case": "Fails product clarity: reverse-perspective cubbies obscure how raw thoughts become summaries and linked graphs.",
+      "kept": "Bounded every note and notebook container in crisp, shadowless architectural compartments.",
+      "risk": "Inverted box geometry fights rapid scanning.",
+      "hero": "https://impeccable.style/worlds/cards/graphic-worlds-publishing-chaekgeori-reverse-perspective-hero.webp"
+    },
+    {
+      "id": "challenger-minihompy",
+      "kind": "challenger",
+      "catalogId": "cyworld-minihompy-room",
+      "label": "Minihompy Room",
+      "verdict": "declined",
+      "lineage": "isometric furnishable personal rooms",
+      "thesis": "A pastel isometric space furnished with counters, mood icons, and a guest ledger.",
+      "palette": [
+        "#f8f4ff",
+        "#60a5fa",
+        "#f472b6"
+      ],
+      "materials": [
+        "pastel tiles",
+        "sticker outlines"
+      ],
+      "viewport": "Isometric miniature room flanked by a visitor ledger.",
+      "case": "Fails both axes: nostalgic room-decorating metaphor hides serious study, AI distillation, and graph discovery.",
+      "kept": "Surfaced live system state and link counters as honest micro-chrome.",
+      "risk": "Playful room metaphor undercuts technical credibility.",
+      "hero": "https://impeccable.style/worlds/cards/cyworld-minihompy-room-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "comp",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "Clean dark-or-light AI SaaS landing page with centered hero, CTA, and 3-column feature grid.",
+    "palette": [
+      "#0f172a",
+      "#f8fafc",
+      "#4f46e5"
+    ],
+    "materials": [
+      "rounded cards",
+      "gradient pills",
+      "soft ambient glow"
+    ],
+    "viewport": "Centered headline over primary CTA, live preview card, and 3-column feature bento grid.",
+    "risk": "Matches standard AI productivity landing pages by design.",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}

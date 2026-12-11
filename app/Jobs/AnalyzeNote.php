@@ -17,7 +17,10 @@ class AnalyzeNote implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public Note $note) {}
+    public function __construct(
+        public Note $note,
+        public bool $refreshTitle = false,
+    ) {}
 
     /**
      * Execute the job.
@@ -38,35 +41,17 @@ class AnalyzeNote implements ShouldQueue
                 }
             }
 
-            $enrichedContent = $this->note->content;
-            if (! empty($analysis['generated_ideas'])) {
-                // Append generated ideas section if not already present
-                if (! str_contains($enrichedContent, 'AI Generated Ideas & Key Takeaways')) {
-                    $enrichedContent .= "\n\n---\n### 💡 AI Generated Ideas & Key Takeaways\n\n".$analysis['generated_ideas'];
-                }
-            }
-
             $this->note->update([
-                'title' => $analysis['title'],
+                'title' => ($this->refreshTitle || empty($this->note->title)) ? $analysis['title'] : $this->note->title,
                 'summary' => $analysis['summary'],
-                'content' => $enrichedContent,
+                'ai_ideas' => $analysis['generated_ideas'] !== '' ? $analysis['generated_ideas'] : null,
                 'status' => 'completed',
             ]);
 
             $this->note->tags()->sync($tagIds);
-
-            // Auto-link related notes owned by the same user sharing at least one tag
-            if (! empty($tagIds)) {
-                $relatedNoteIds = Note::query()
-                    ->where('user_id', $this->note->user_id)
-                    ->where('id', '!=', $this->note->id)
-                    ->whereHas('tags', function ($query) use ($tagIds) {
-                        $query->whereIn('tags.id', $tagIds);
-                    })
-                    ->pluck('id');
-
-                $this->note->linkedNotes()->sync($relatedNoteIds);
-            }
+            $this->note->load('tags');
+            $this->note->syncBidirectionalLinks();
+            $this->note->searchable();
         } catch (Throwable $e) {
             Log::error("Failed to analyze note {$this->note->id}: {$e->getMessage()}", [
                 'exception' => $e,

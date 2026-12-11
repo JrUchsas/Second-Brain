@@ -22,3 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/.impeccable/mocks/
+/.impeccable/build/map-inspections/
+/.impeccable/build/crops/
+/.impeccable/build/font-match/
+/.impeccable/build/*.png

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scaffold reference: model-pick.png</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@700&family=Fira+Code:wght@400&family=Libre+Caslon+Text:wght@400&display=swap">
+  <link rel="stylesheet" href="layout.css">
+  <style>html,body{margin:0}body{background:#ebeadb}.region{box-sizing:border-box}.region.text p{white-space:pre-wrap}</style>
+</head>
+<body>
+<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->
+<main class="comp-frame" style="max-width:1344px">
+  <div class="r-paper-ground region texture" data-region="paper-ground" style="background-image:url('../../../assets/plates/paper-ground.png');background-repeat:repeat"></div>
+  <div class="r-header-bar region chrome" data-region="header-bar"><!-- Full-width top navigation strip with subtle bottom hairline rule on slipbox stone --></div>
+  <div class="r-brand-logo region control" data-region="brand-logo"><!-- SecondBrain.ai line-art brain mark and bold geometric wordmark link: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop brand-logo); a control need not have button chrome --></div>
+  <div class="r-header-series region text" data-region="header-series"><!-- ARCHIVE SERIES · ZETTELKASTEN ENGINE centered monospace label --><p style="font-size:var(--r-header-series-font);line-height:1.05;margin:0">header-series</p></div>
+  <div class="r-nav-signin region control" data-region="nav-signin"><!-- Sign In text navigation link: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-signin); a control need not have button chrome --></div>
+  <div class="r-nav-cta region control" data-region="nav-cta"><!-- Vermilion Start Your Slipbox rounded primary CTA button: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-cta); a control need not have button chrome --></div>
+  <div class="r-hero-headline region text" data-region="hero-headline"><!-- Two-line centered carbon-black display headline: Rough Notes In. Indexed Knowledge Out. --><p style="font-size:var(--r-hero-headline-font);font-family:var(--r-hero-headline-family),sans-serif;font-weight:var(--r-hero-headline-weight);line-height:1.05;margin:0">hero-headline</p></div>
+  <div class="r-hero-subtitle region text" data-region="hero-subtitle"><!-- Two-line centered subtitle: An AI-powered slipbox that turns chaotic daily notes into interconnected, permanent reference cards. --><p style="font-size:var(--r-hero-subtitle-font);line-height:1.05;margin:0">hero-subtitle</p></div>
+  <figure class="r-draft-slip-paper region plate" data-region="draft-slip-paper"><img src="../../../assets/plates/draft-slip-paper.png" alt="" style="width:100%;height:100%;object-fit:contain;object-position:top left"></figure>
+  <div class="r-draft-label region text" data-region="draft-label"><!-- INPUT / UNSTRUCTURED NOTE monospace slip label --><p style="font-size:var(--r-draft-label-font);line-height:1.05;margin:0">draft-label</p></div>
+  <div class="r-draft-prose region text" data-region="draft-prose"><!-- Raw unstructured note prose in typewriter monospace --><p style="font-size:var(--r-draft-prose-font);font-family:var(--r-draft-prose-family),sans-serif;font-weight:var(--r-draft-prose-weight);line-height:1.05;margin:0">draft-prose</p></div>
+  <div class="r-transform-arrow region chrome" data-region="transform-arrow"><!-- Minimalist gray right-pointing arrow connecting draft slip to index card --></div>
+  <div class="r-index-card-shell region chrome" data-region="index-card-shell"><!-- Ruled archival index card container with warm off-white stock, horizontal line rules, and soft elevation shadow --></div>
+  <div class="r-card-kicker region text" data-region="card-kicker"><!-- SECOND BRAIN SYNTHESIS // ARCHIVE monospace header label --><p style="font-size:var(--r-card-kicker-font);line-height:1.05;margin:0">card-kicker</p></div>
+  <div class="r-card-id region text" data-region="card-id"><!-- Vermilion CARD #042 monospace stamp label --><p style="font-size:var(--r-card-id-font);line-height:1.05;margin:0">card-id</p></div>
+  <div class="r-card-title region text" data-region="card-title"><!-- Distributed Caching Notes bold card title --><p style="font-size:var(--r-card-title-font);line-height:1.05;margin:0">card-title</p></div>
+  <div class="r-card-summary region text" data-region="card-summary"><!-- Three-line AI executive summary paragraph on ruled lines --><p style="font-size:var(--r-card-summary-font);font-family:var(--r-card-summary-family),sans-serif;font-weight:var(--r-card-summary-weight);line-height:1.05;margin:0">card-summary</p></div>
+  <div class="r-card-tag-1 region control" data-region="card-tag-1"><!-- #architecture rounded monospace tag badge: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop card-tag-1); a control need not have button chrome --></div>
+  <div class="r-card-tag-2 region control" data-region="card-tag-2"><!-- #redis rounded monospace tag badge: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop card-tag-2); a control need not have button chrome --></div>
+  <div class="r-card-links region text" data-region="card-links"><!-- See also: #019, #031 cross-reference footer line --><p style="font-size:var(--r-card-links-font);line-height:1.05;margin:0">card-links</p></div>
+  <div class="r-brass-rail region chrome" data-region="brass-rail"><!-- Bottom amber-brass divider band anchoring the tab bar --></div>
+  <div class="r-tab-summarize region control" data-region="tab-summarize"><!-- Notched amber-brass divider tab labeled Instant Summarization: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop tab-summarize); a control need not have button chrome --></div>
+  <div class="r-tab-tagging region control" data-region="tab-tagging"><!-- Notched amber-brass divider tab labeled Smart Tagging: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop tab-tagging); a control need not have button chrome --></div>
+  <div class="r-tab-linking region control" data-region="tab-linking"><!-- Notched amber-brass divider tab labeled Auto-Linked Notes: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop tab-linking); a control need not have button chrome --></div>
+</main>
+</body>
+</html>

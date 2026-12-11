@@ -1,154 +1,151 @@
-# 🧠 SecondBrain.ai — AI-Powered Personal Knowledge Engine
+# SecondBrain.ai — AI-Powered Personal Knowledge Base
 
 ![Laravel 12](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3.x-8BC0D0?style=for-the-badge&logo=alpine.js&logoColor=black)
 ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?style=for-the-badge&logo=openai&logoColor=white)
 ![Pest PHP](https://img.shields.io/badge/Pest_PHP-3.x-FF2D20?style=for-the-badge&logo=pest&logoColor=white)
 
-> **SecondBrain.ai** is a modern, high-performance Laravel 12 application designed to capture, organize, and enrich your raw thoughts using artificial intelligence. Simply dump any prompt, meeting note, or rough topic into SecondBrain.ai, and background workers will distill concise titles, executive summaries, tag badges, related note links, and actionable key takeaways.
+> **SecondBrain.ai** is a Laravel 12 personal knowledge application that captures unstructured notes and turns them into structured, cross-referenced reference cards. Paste meeting notes, study material, or raw ideas and queued workers generate a concise title, executive summary, key takeaways, normalized `#tags`, and bidirectional note connections.
 
 ---
 
-## ✨ Features
+## Features
 
-- **💡 AI Instant Processing & Enrichment**: Asynchronous background queue processing via `AnalyzeNote` job that auto-generates:
-  - **Concise Title**
-  - **Executive Summary Callout**
-  - **Relevant #Tags**
-  - **💡 Actionable Ideas & Key Takeaways**
-- **🛡️ Hybrid AI & Smart NLP Engine**: Integrates with OpenAI `gpt-4o-mini` API and includes a local multi-domain NLP classifier fallback for 10+ categories (pet care, tech, cooking, fitness, business, etc.) to guarantee seamless job completion even if OpenAI quotas are reached.
-- **🌙 Persistent Dark & Light Mode**: Built-in theme switch with Alpine.js global store and Tailwind CSS `dark:` variant, persisting user preference in `localStorage`.
-- **🔍 Full-Text Search (Laravel Scout)**: Instant search across note titles, body content, AI summaries, and tags.
-- **🔗 Automatic Note Linking**: Self-referential database relationships (`note_links`) that automatically link related notes sharing common tags.
-- **🗑️ Card Deletion**: Single-click note deletion with browser confirmation from both the grid dashboard and note detail pages.
-- **🧪 Comprehensive Test Suite**: 31 automated Pest feature tests verifying note creation, queue dispatching, OpenAI mocking, JSON status polling, and note deletion.
+- **Asynchronous AI Enrichment**: Queued background processing via the `AnalyzeNote` job with live JSON status polling (`/notes/{note}/status`) and retry/re-analyze support:
+  - Concise auto-generated **Title**
+  - **Executive Summary** callout
+  - **Actionable Ideas & Key Takeaways** stored separately (`ai_ideas`) without altering your Markdown prose
+  - Normalized lowercase **#Tags**
+- **Hybrid OpenAI & Local NLP Engine**: Integrates with OpenAI `gpt-4o-mini` (`OpenAIService`) and falls back to a typo-tolerant local multi-domain classifier when an API key is absent or rate-limited.
+- **Full Note Lifecycle**:
+  - **Create, Edit & Re-analyze**: Edit titles, notebooks, manual comma-separated tags, and Markdown body (`notes.edit` / `notes.update`), optionally re-queuing AI analysis.
+  - **Safe Markdown Rendering & Export**: Renders Markdown notes with `Str::markdown()` (`html_input => 'strip'`, `allow_unsafe_links => false`) and downloads clean `.md` files (`notes.export`).
+  - **Pinning & Deletion**: Pin priority notes (`is_pinned`) to keep them prominent and delete cards cleanly with confirmation.
+- **Notebooks & Filtering**:
+  - User-owned **Notebooks** with customizable names, colors, icons, note counts, and modal edit/delete management (`NotebookController`).
+  - Clickable **`#tag`** filtering, **Laravel Scout** full-text search across notes and tags, pagination, and keyboard shortcuts (`/` to search, `N` to create a note).
+- **Bidirectional Linking & 2D Knowledge Graph**:
+  - Symmetric **auto-linking** (`note_links` kept updated in both directions via `Note::syncBidirectionalLinks()`).
+  - Interactive **Vis.js Network** 2D graph (`/graph` & `/graph/data`) with notebook color-coding, notebook filter, node search, inspector card, double-click navigation, and live Light/Dark mode canvas re-theming.
+- **Archival UI, Self-Hosted Typography & Theme Support**:
+  - Tactile paper/carbon design system (`DESIGN.md`) with self-hosted `Heebo`, `Libre Caslon Text`, and `Fira Code` WOFF2 fonts (`public/fonts/`).
+  - Persistent Light & Dark mode switching across app, auth, and graph screens (`localStorage`), plus Show/Hide password toggles on auth forms.
+- **Authorization & Validation**: Scoped `NotePolicy` and `NotebookPolicy` with dedicated Form Requests enforcing resource ownership.
+- **Automated Test Suite**: 41 Pest feature tests (157 assertions) covering auth, CRUD, queue dispatch, OpenAI mocking, status polling, authorization policies, notebook CRUD, tag filtering, search, Markdown export, bidirectional links, and Knowledge Graph JSON endpoints.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Component | Technology | Description |
 | :--- | :--- | :--- |
-| **Backend Framework** | Laravel 12 | PHP 8.2 framework with streamlined structure |
-| **Authentication** | Laravel Breeze | Blade & Alpine.js auth stack |
-| **Database** | SQLite | Lightweight file-based SQL database |
-| **Queue Worker** | Database Queue | Asynchronous note analysis background jobs |
-| **Search Engine** | Laravel Scout | Full-text indexing for notes & tags |
-| **AI Integration** | OpenAI API / Local NLP | GPT-4o-mini JSON API with fallback NLP engine |
-| **Frontend Styling** | Tailwind CSS v4 | Class-based dark mode & modern UI design system |
-| **Interactivity** | Alpine.js 3.x | Reactive polling and global theme state management |
-| **Testing** | Pest PHP 3.x | Modern PHP feature and unit testing framework |
+| **Backend Framework** | Laravel 12 | PHP 8.2+ streamlined application architecture |
+| **Authentication** | Laravel Breeze | Blade & Alpine.js auth scaffolding + password visibility toggles |
+| **Database** | SQLite | File-based relational database with migrations |
+| **Queue Worker** | Database Queue | Asynchronous `AnalyzeNote` enrichment pipeline |
+| **Search Engine** | Laravel Scout | Full-text indexing across note titles, summaries, body, and tags |
+| **AI Integration** | OpenAI API / Local NLP | `gpt-4o-mini` structured JSON API with multi-domain NLP fallback |
+| **Knowledge Graph** | Vis.js Network | Interactive 2D physics graph for notes, notebooks, and tags |
+| **Frontend Styling** | Tailwind CSS 3.x + Vite 7 | Class-based Light/Dark mode & self-hosted font system |
+| **Interactivity** | Alpine.js 3.x | Live polling, modals, shortcuts, and theme state management |
+| **Testing & Style** | Pest PHP 3.x & Pint | Feature test suite and automated Laravel code formatting |
 
 ---
 
-## 📁 Application Architecture
+## Application Architecture
 
-```
+```text
 app/
-├── Http/Controllers/
-│   └── NoteController.php       # Handles Index, Create, Store, Show, Status, Search, Destroy
+├── Http/
+│   ├── Controllers/
+│   │   ├── NoteController.php          # CRUD, search, pin, reanalyze, export, status polling, graphData
+│   │   └── NotebookController.php      # Notebook creation, editing, deletion
+│   └── Requests/                       # StoreNoteRequest, UpdateNoteRequest, Store/UpdateNotebookRequest
 ├── Jobs/
-│   └── AnalyzeNote.php          # Queued job: transitions state, calls AI service, syncs tags & links
+│   └── AnalyzeNote.php                 # Queued AI enrichment, tag sync, bidirectional link sync
 ├── Models/
-│   ├── Note.php                 # Eloquent model with Scout Searchable & self-referential links
-│   ├── Tag.php                  # Note tags relationship
-│   └── User.php                 # User model with notes relationship
+│   ├── Note.php                        # Scout Searchable, tags, bidirectional linkedNotes, notebook
+│   ├── Notebook.php                    # User notebooks with colors/icons
+│   ├── Tag.php                         # Normalized tags
+│   └── User.php                        # User relationships
+├── Policies/
+│   ├── NotePolicy.php                  # Ownership authorization for note actions
+│   └── NotebookPolicy.php              # Ownership authorization for notebook actions
 └── Services/
-    └── OpenAIService.php        # GPT-4o-mini structured JSON API & multi-domain fallback engine
+    └── OpenAIService.php               # gpt-4o-mini client + typo-correcting local NLP fallback
 resources/
 ├── css/
-│   └── app.css                  # Tailwind CSS directives & dark variant configuration
+│   └── app.css                         # Tailwind base + paper/carbon surface tokens & Markdown styles
 ├── js/
-│   └── app.js                   # Alpine.js initialization & window.toggleDarkMode handler
+│   └── app.js                          # Alpine.js store & Light/Dark toggle
 └── views/
-    ├── components/              # Application logo, nav links, text inputs, modal, dropdowns
-    ├── layouts/
-    │   ├── app.blade.php        # Main layout with FOUC prevention & dark mode class bindings
-    │   └── navigation.blade.php # Top navbar with SecondBrain.ai branding & Dark Mode switch
-    └── notes/
-        ├── index.blade.php      # Grid dashboard, search bar, status polling, top trash delete icon
-        ├── create.blade.php     # Note submission form
-        └── show.blade.php       # Detail reading view with AI summary box & related notes
+    ├── welcome.blade.php               # Public landing page with interactive mechanism drawer
+    ├── layouts/                        # app.blade.php, guest.blade.php, navigation.blade.php
+    ├── auth/                           # Login, register, reset/confirm password with show/hide toggles
+    ├── notes/                          # index.blade.php, create.blade.php, edit.blade.php, show.blade.php
+    └── graph.blade.php                 # Interactive 2D Knowledge Graph with live theme updates
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Prerequisites
-- **PHP**: 8.2 or higher
+- **PHP**: 8.2 or higher (`pdo_sqlite` enabled)
 - **Composer**: 2.x
 - **Node.js**: 18.x or higher & npm
-- **SQLite**: Enabled in PHP (`php-sqlite3` / `pdo_sqlite`)
-
----
 
 ### 2. Installation Steps
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/Second-Brain.git
+   git clone https://github.com/JrUchsas/Second-Brain.git
    cd Second-Brain
    ```
 
-2. **Install PHP & Node dependencies**:
+2. **Install dependencies, set up `.env`, migrate, and build assets**:
+   ```bash
+   composer run setup
+   ```
+   Or step-by-step:
    ```bash
    composer install
    npm install
-   ```
-
-3. **Configure Environment File**:
-   ```bash
    cp .env.example .env
    php artisan key:generate
-   ```
-
-4. **Set Up OpenAI API Key (Optional)**:
-   Add your OpenAI key to `.env`:
-   ```env
-   OPENAI_API_KEY=sk-proj-your-openai-api-key-here
-   ```
-   *(Note: If no key is provided or if your quota is exceeded, SecondBrain.ai automatically uses its smart local NLP analyzer).*
-
-5. **Run Migrations**:
-   ```bash
    php artisan migrate
-   ```
-
-6. **Build Frontend Assets**:
-   ```bash
    npm run build
    ```
 
----
+3. **Set Up OpenAI API Key (Optional)**:
+   Add your OpenAI API key to `.env`:
+   ```env
+   OPENAI_API_KEY=sk-proj-your-openai-api-key-here
+   ```
+   *(If no key is set or quota is unavailable, SecondBrain.ai falls back to its local NLP engine.)*
 
 ### 3. Running Locally
 
-To run the application locally with dev server, background queue worker, and Vite asset watcher:
+Start the Laravel server, queue listener, and Vite dev server together:
 
 ```bash
 composer run dev
 ```
 
-Alternatively, run each process in separate terminal windows:
+Or run each process separately:
 ```bash
-# Terminal 1: Laravel Dev Server
 php artisan serve
-
-# Terminal 2: Queue Worker for AI background processing
-php artisan queue:work
-
-# Terminal 3: Vite Dev Server
+php artisan queue:listen --tries=1 --timeout=0
 npm run dev
 ```
 
-Open your browser and navigate to `http://localhost:8000`.
+Then open `http://127.0.0.1:8000` in your browser.
 
 ---
 
-## 🧪 Testing & Code Quality
+## Testing & Code Quality
 
 Run the automated Pest test suite:
 
@@ -156,14 +153,20 @@ Run the automated Pest test suite:
 php artisan test --compact
 ```
 
-Format PHP code according to Laravel guidelines:
+Format PHP files with Laravel Pint:
 
 ```bash
-vendor/bin/pint --dirty --format agent
+php vendor/bin/pint --dirty --format agent
 ```
 
 ---
 
-## 📄 License
+## Design System
 
-This project is open-sourced software licensed under the [MIT License](LICENSE).
+Visual tokens, typography scales, elevation rules, and component specs are documented in [DESIGN.md](DESIGN.md) and [.impeccable/design.json](.impeccable/design.json).
+
+---
+
+## License
+
+This project is open-source software licensed under the MIT License (`composer.json`).

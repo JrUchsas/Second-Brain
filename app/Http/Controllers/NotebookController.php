@@ -2,22 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreNotebookRequest;
+use App\Http\Requests\UpdateNotebookRequest;
 use App\Models\Notebook;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class NotebookController extends Controller
 {
     /**
      * Store a newly created notebook in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreNotebookRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:50'],
-            'color' => ['nullable', 'string', 'max:20'],
-            'icon' => ['nullable', 'string', 'max:30'],
-        ]);
+        $validated = $request->validated();
 
         auth()->user()->notebooks()->create([
             'name' => $validated['name'],
@@ -31,11 +28,29 @@ class NotebookController extends Controller
     }
 
     /**
+     * Update the specified notebook in storage.
+     */
+    public function update(UpdateNotebookRequest $request, Notebook $notebook): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $notebook->update([
+            'name' => $validated['name'],
+            'color' => $validated['color'] ?? $notebook->color,
+            'icon' => $validated['icon'] ?? $notebook->icon,
+        ]);
+
+        return redirect()
+            ->back()
+            ->with('status', 'Notebook updated successfully!');
+    }
+
+    /**
      * Remove the specified notebook from storage.
      */
     public function destroy(Notebook $notebook): RedirectResponse
     {
-        abort_if($notebook->user_id !== auth()->id(), 403);
+        $this->authorize('delete', $notebook);
 
         $notebook->delete();
 

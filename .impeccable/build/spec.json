@@ -1,0 +1,1525 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-11T18:38:26.234Z",
+  "comp": ".impeccable/mocks/decision/model-pick.png",
+  "warnings": [
+    "region header-bar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region index-card-shell: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region brass-rail: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+  ],
+  "uncoveredInkCells": [],
+  "compSize": {
+    "width": 1344,
+    "height": 756
+  },
+  "aspect": 1.7778,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#ebeadb",
+      "coverage": 0.9473
+    },
+    {
+      "hex": "#0c0c0b",
+      "coverage": 0.0229
+    },
+    {
+      "hex": "#e8a859",
+      "coverage": 0.0133
+    },
+    {
+      "hex": "#76766e",
+      "coverage": 0.0089
+    },
+    {
+      "hex": "#d8780d",
+      "coverage": 0.0077
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0556,
+      "strength": 0.3175
+    },
+    {
+      "y": 0.0972,
+      "strength": 0.224
+    },
+    {
+      "y": 0.2083,
+      "strength": 0.2993
+    },
+    {
+      "y": 0.25,
+      "strength": 0.3487
+    },
+    {
+      "y": 0.2778,
+      "strength": 0.545
+    },
+    {
+      "y": 0.3194,
+      "strength": 0.5532
+    },
+    {
+      "y": 0.5694,
+      "strength": 0.2334
+    },
+    {
+      "y": 0.625,
+      "strength": 0.3819
+    },
+    {
+      "y": 0.6528,
+      "strength": 0.2088
+    },
+    {
+      "y": 0.7083,
+      "strength": 0.2416
+    },
+    {
+      "y": 0.8472,
+      "strength": 0.2554
+    },
+    {
+      "y": 0.9444,
+      "strength": 0.6463
+    },
+    {
+      "y": 0.9861,
+      "strength": 0.488
+    }
+  ],
+  "regions": [
+    {
+      "id": "paper-ground",
+      "kind": "texture",
+      "note": "Warm archival slipbox stone ground texture (#ebeadb) with subtle paper fiber grain and zero ink",
+      "grid": null,
+      "box": {
+        "x": 0.0149,
+        "y": 0.1455,
+        "w": 0.0818,
+        "h": 0.1455
+      },
+      "px": {
+        "x": 20,
+        "y": 110,
+        "w": 110,
+        "h": 110
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#e8e7d8",
+          "coverage": 1
+        }
+      ],
+      "detail": {
+        "energy": 1.0788
+      },
+      "medium": "raster",
+      "plate": "assets/plates/paper-ground.png",
+      "text": null
+    },
+    {
+      "id": "header-bar",
+      "kind": "chrome",
+      "note": "Full-width top navigation strip with subtle bottom hairline rule on slipbox stone",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.1005
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1344,
+        "h": 76
+      },
+      "aspect": 17.6842,
+      "palette": [
+        {
+          "hex": "#e8e7d8",
+          "coverage": 0.8901
+        },
+        {
+          "hex": "#c73827",
+          "coverage": 0.0482
+        },
+        {
+          "hex": "#77776b",
+          "coverage": 0.0426
+        },
+        {
+          "hex": "#0f0f0e",
+          "coverage": 0.0136
+        },
+        {
+          "hex": "#a5a39f",
+          "coverage": 0.0055
+        }
+      ],
+      "detail": {
+        "energy": 22.9124
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "brand-logo",
+      "kind": "control",
+      "note": "SecondBrain.ai line-art brain mark and bold geometric wordmark link",
+      "grid": null,
+      "parentId": "header-bar",
+      "box": {
+        "x": 0.0446,
+        "y": 0.0212,
+        "w": 0.1711,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 60,
+        "y": 16,
+        "w": 230,
+        "h": 44
+      },
+      "aspect": 5.2273,
+      "palette": [
+        {
+          "hex": "#e8e6d9",
+          "coverage": 0.8651
+        },
+        {
+          "hex": "#0a0909",
+          "coverage": 0.0963
+        },
+        {
+          "hex": "#858483",
+          "coverage": 0.0131
+        },
+        {
+          "hex": "#31312c",
+          "coverage": 0.0131
+        },
+        {
+          "hex": "#5e5d59",
+          "coverage": 0.0123
+        }
+      ],
+      "detail": {
+        "energy": 45.2187
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "nav-signin",
+      "kind": "control",
+      "note": "Sign In text navigation link",
+      "grid": null,
+      "parentId": "header-bar",
+      "box": {
+        "x": 0.7574,
+        "y": 0.0238,
+        "w": 0.0565,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 1018,
+        "y": 18,
+        "w": 76,
+        "h": 36
+      },
+      "aspect": 2.1111,
+      "palette": [
+        {
+          "hex": "#e8e5d8",
+          "coverage": 0.9003
+        },
+        {
+          "hex": "#3d3c34",
+          "coverage": 0.0386
+        },
+        {
+          "hex": "#64635f",
+          "coverage": 0.0289
+        },
+        {
+          "hex": "#100e0c",
+          "coverage": 0.0257
+        },
+        {
+          "hex": "#b0b0a0",
+          "coverage": 0.0064
+        }
+      ],
+      "detail": {
+        "energy": 13.0613
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "nav-cta",
+      "kind": "control",
+      "note": "Vermilion Get Started rounded primary CTA button",
+      "grid": null,
+      "parentId": "header-bar",
+      "box": {
+        "x": 0.8199,
+        "y": 0.0185,
+        "w": 0.1339,
+        "h": 0.0608
+      },
+      "px": {
+        "x": 1102,
+        "y": 14,
+        "w": 180,
+        "h": 46
+      },
+      "aspect": 3.913,
+      "palette": [
+        {
+          "hex": "#c83928",
+          "coverage": 0.5624
+        },
+        {
+          "hex": "#ece5d8",
+          "coverage": 0.3244
+        },
+        {
+          "hex": "#a14939",
+          "coverage": 0.0651
+        },
+        {
+          "hex": "#ba847a",
+          "coverage": 0.0288
+        },
+        {
+          "hex": "#eb8a7c",
+          "coverage": 0.0192
+        }
+      ],
+      "detail": {
+        "energy": 24.7962
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "hero-headline",
+      "kind": "text",
+      "note": "Two-line centered carbon-black display headline: Rough Notes In. Indexed Knowledge Out.",
+      "grid": null,
+      "box": {
+        "x": 0.2798,
+        "y": 0.1878,
+        "w": 0.4405,
+        "h": 0.1561
+      },
+      "px": {
+        "x": 376,
+        "y": 142,
+        "w": 592,
+        "h": 118
+      },
+      "aspect": 5.0169,
+      "palette": [
+        {
+          "hex": "#e8e8d9",
+          "coverage": 0.7652
+        },
+        {
+          "hex": "#090909",
+          "coverage": 0.1838
+        },
+        {
+          "hex": "#7f7e79",
+          "coverage": 0.0214
+        },
+        {
+          "hex": "#bbbab4",
+          "coverage": 0.0154
+        },
+        {
+          "hex": "#46453f",
+          "coverage": 0.0142
+        }
+      ],
+      "detail": {
+        "energy": 79.7615
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 31,
+          "capHeightPx": 36.8,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6791,
+          "advTall": 0.7063,
+          "advX": 0.6791,
+          "gap": 0.0815,
+          "xRatio": 0.7534,
+          "stemW": 0.2048,
+          "contrast": 1.2026,
+          "serif": 0.3464,
+          "densTall": 0.5903,
+          "densX": 0.6373,
+          "weight": 0.5903
+        },
+        "widthClass": "normal",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Heebo",
+          "weight": 700,
+          "fontSizePx": 52,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 12,
+            "capHeightPx": 36.9,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.6502,
+            "advTall": 0.6502,
+            "advX": 0.6637,
+            "gap": 0.1355,
+            "xRatio": 0.7426,
+            "stemW": 0.2029,
+            "contrast": 1.203,
+            "serif": 1,
+            "densTall": 0.6331,
+            "densX": 0.6417,
+            "weight": 0.6331
+          },
+          "stamp": "43a361598c3f"
+        }
+      }
+    },
+    {
+      "id": "hero-subtitle",
+      "kind": "text",
+      "note": "Two-line centered subtitle: An AI-powered slipbox that turns chaotic daily notes into interconnected, permanent reference cards.",
+      "grid": null,
+      "box": {
+        "x": 0.2932,
+        "y": 0.3492,
+        "w": 0.4137,
+        "h": 0.0767
+      },
+      "px": {
+        "x": 394,
+        "y": 264,
+        "w": 556,
+        "h": 58
+      },
+      "aspect": 9.5862,
+      "palette": [
+        {
+          "hex": "#e8e7d9",
+          "coverage": 0.8914
+        },
+        {
+          "hex": "#161515",
+          "coverage": 0.0367
+        },
+        {
+          "hex": "#72716c",
+          "coverage": 0.0278
+        },
+        {
+          "hex": "#a8a69f",
+          "coverage": 0.025
+        },
+        {
+          "hex": "#46453c",
+          "coverage": 0.0191
+        }
+      ],
+      "detail": {
+        "energy": 43.311
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 86,
+          "capHeightPx": 13.1,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5715,
+          "advTall": 0.5373,
+          "advX": 0.5715,
+          "gap": 0.1524,
+          "xRatio": 0.7495,
+          "stemW": 0.1608,
+          "contrast": 1.0539,
+          "serif": 0.5952,
+          "densTall": 0.4548,
+          "densX": 0.5714,
+          "weight": 0.4548
+        },
+        "widthClass": "condensed",
+        "weightClass": "regular"
+      }
+    },
+    {
+      "id": "draft-slip-paper",
+      "kind": "plate",
+      "note": "Torn-edge archival draft paper slip with subtle hand-drawn pencil tick marks on corners, empty inside for raw note text",
+      "grid": null,
+      "box": {
+        "x": 0.119,
+        "y": 0.4947,
+        "w": 0.3333,
+        "h": 0.3228
+      },
+      "px": {
+        "x": 160,
+        "y": 374,
+        "w": 448,
+        "h": 244
+      },
+      "aspect": 1.8361,
+      "palette": [
+        {
+          "hex": "#f4f3e6",
+          "coverage": 0.9328
+        },
+        {
+          "hex": "#c3bfbb",
+          "coverage": 0.0334
+        },
+        {
+          "hex": "#0d0d0c",
+          "coverage": 0.0147
+        },
+        {
+          "hex": "#686864",
+          "coverage": 0.0108
+        },
+        {
+          "hex": "#383833",
+          "coverage": 0.0083
+        }
+      ],
+      "detail": {
+        "energy": 27.494
+      },
+      "medium": "raster",
+      "plate": "assets/plates/draft-slip-paper.png",
+      "text": null
+    },
+    {
+      "id": "draft-label",
+      "kind": "text",
+      "note": "INPUT / UNSTRUCTURED NOTE monospace slip label",
+      "grid": null,
+      "box": {
+        "x": 0.1429,
+        "y": 0.5317,
+        "w": 0.1786,
+        "h": 0.0397
+      },
+      "px": {
+        "x": 192,
+        "y": 402,
+        "w": 240,
+        "h": 30
+      },
+      "aspect": 8,
+      "palette": [
+        {
+          "hex": "#f7f6ea",
+          "coverage": 0.895
+        },
+        {
+          "hex": "#716f67",
+          "coverage": 0.0488
+        },
+        {
+          "hex": "#504d4c",
+          "coverage": 0.0313
+        },
+        {
+          "hex": "#c5c4bd",
+          "coverage": 0.0187
+        },
+        {
+          "hex": "#a29e98",
+          "coverage": 0.0062
+        }
+      ],
+      "detail": {
+        "energy": 30.8229
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 22,
+          "capHeightPx": 10.4,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6084,
+          "advTall": 0.6084,
+          "advX": null,
+          "gap": 0.0961,
+          "xRatio": null,
+          "stemW": 0.1792,
+          "contrast": 0.9827,
+          "serif": 1.3263,
+          "densTall": 0.6185,
+          "densX": null,
+          "weight": 0.6185
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "draft-prose",
+      "kind": "text",
+      "note": "Raw unstructured note prose in typewriter monospace",
+      "grid": null,
+      "box": {
+        "x": 0.1429,
+        "y": 0.5794,
+        "w": 0.2798,
+        "h": 0.164
+      },
+      "px": {
+        "x": 192,
+        "y": 438,
+        "w": 376,
+        "h": 124
+      },
+      "aspect": 3.0323,
+      "palette": [
+        {
+          "hex": "#f7f6ea",
+          "coverage": 0.8668
+        },
+        {
+          "hex": "#100f0e",
+          "coverage": 0.0438
+        },
+        {
+          "hex": "#c5c4bf",
+          "coverage": 0.0393
+        },
+        {
+          "hex": "#52514e",
+          "coverage": 0.0292
+        },
+        {
+          "hex": "#888882",
+          "coverage": 0.021
+        }
+      ],
+      "detail": {
+        "energy": 52.5663
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 4,
+          "glyphs": 110,
+          "capHeightPx": 14.1,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5683,
+          "advTall": 0.5336,
+          "advX": 0.571,
+          "gap": 0.1418,
+          "xRatio": 0.7492,
+          "stemW": 0.155,
+          "contrast": 1.0659,
+          "serif": 0.4418,
+          "densTall": 0.4341,
+          "densX": 0.5696,
+          "weight": 0.4341
+        },
+        "widthClass": "condensed",
+        "weightClass": "regular",
+        "chosen": {
+          "family": "Fira Code",
+          "weight": 400,
+          "fontSizePx": 18,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 15,
+            "capHeightPx": 14,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.571,
+            "advTall": 0.5353,
+            "advX": 0.571,
+            "gap": 0.1784,
+            "xRatio": 0.7269,
+            "stemW": 0.1537,
+            "contrast": 1.126,
+            "serif": null,
+            "densTall": 0.3934,
+            "densX": 0.5662,
+            "weight": 0.3934
+          },
+          "stamp": "87645e75e7d4"
+        }
+      }
+    },
+    {
+      "id": "transform-arrow",
+      "kind": "chrome",
+      "note": "Minimalist gray right-pointing arrow connecting draft slip to index card",
+      "grid": null,
+      "box": {
+        "x": 0.4583,
+        "y": 0.6402,
+        "w": 0.0342,
+        "h": 0.037
+      },
+      "px": {
+        "x": 616,
+        "y": 484,
+        "w": 46,
+        "h": 28
+      },
+      "aspect": 1.6429,
+      "palette": [
+        {
+          "hex": "#e8e7d8",
+          "coverage": 0.8813
+        },
+        {
+          "hex": "#a29b94",
+          "coverage": 0.1187
+        }
+      ],
+      "detail": {
+        "energy": 3.4185
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "index-card-shell",
+      "kind": "chrome",
+      "note": "Ruled archival index card container with warm off-white stock, horizontal line rules, and soft elevation shadow",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.5015,
+        "y": 0.4709,
+        "w": 0.381,
+        "h": 0.3862
+      },
+      "px": {
+        "x": 674,
+        "y": 356,
+        "w": 512,
+        "h": 292
+      },
+      "aspect": 1.7534,
+      "palette": [
+        {
+          "hex": "#f5f4e7",
+          "coverage": 0.8723
+        },
+        {
+          "hex": "#bebbb5",
+          "coverage": 0.0662
+        },
+        {
+          "hex": "#0f0f0e",
+          "coverage": 0.0276
+        },
+        {
+          "hex": "#7e7e7a",
+          "coverage": 0.0181
+        },
+        {
+          "hex": "#4b4b48",
+          "coverage": 0.0158
+        }
+      ],
+      "detail": {
+        "energy": 31.6217
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "card-kicker",
+      "kind": "text",
+      "note": "SECOND BRAIN SYNTHESIS // ARCHIVE monospace header label",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "box": {
+        "x": 0.5193,
+        "y": 0.5026,
+        "w": 0.2195,
+        "h": 0.0291
+      },
+      "px": {
+        "x": 698,
+        "y": 380,
+        "w": 295,
+        "h": 22
+      },
+      "aspect": 13.4091,
+      "palette": [
+        {
+          "hex": "#f6f6ea",
+          "coverage": 0.8399
+        },
+        {
+          "hex": "#a3a29e",
+          "coverage": 0.0755
+        },
+        {
+          "hex": "#151515",
+          "coverage": 0.032
+        },
+        {
+          "hex": "#46453e",
+          "coverage": 0.0282
+        },
+        {
+          "hex": "#767570",
+          "coverage": 0.0243
+        }
+      ],
+      "detail": {
+        "energy": 66.5244
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 31,
+          "capHeightPx": 10.4,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6062,
+          "advTall": 0.6062,
+          "advX": null,
+          "gap": 0.1276,
+          "xRatio": null,
+          "stemW": 0.1723,
+          "contrast": 1.0246,
+          "serif": 0.3297,
+          "densTall": 0.5641,
+          "densX": null,
+          "weight": 0.5641
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "card-id",
+      "kind": "text",
+      "note": "Vermilion CARD #042 monospace stamp label",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "box": {
+        "x": 0.7946,
+        "y": 0.5026,
+        "w": 0.0714,
+        "h": 0.0291
+      },
+      "px": {
+        "x": 1068,
+        "y": 380,
+        "w": 96,
+        "h": 22
+      },
+      "aspect": 4.3636,
+      "palette": [
+        {
+          "hex": "#f8f6e8",
+          "coverage": 0.8446
+        },
+        {
+          "hex": "#f3c5bc",
+          "coverage": 0.0677
+        },
+        {
+          "hex": "#943e34",
+          "coverage": 0.0518
+        },
+        {
+          "hex": "#a5655b",
+          "coverage": 0.0199
+        },
+        {
+          "hex": "#f0a098",
+          "coverage": 0.0159
+        }
+      ],
+      "detail": {
+        "energy": 18.7667
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 8,
+          "capHeightPx": 10.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6536,
+          "advTall": 0.6536,
+          "advX": null,
+          "gap": 0.0797,
+          "xRatio": null,
+          "stemW": 0.1849,
+          "contrast": 1.0429,
+          "serif": null,
+          "densTall": 0.5546,
+          "densX": null,
+          "weight": 0.5546
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "card-title",
+      "kind": "text",
+      "note": "Distributed Caching Notes bold card title",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "box": {
+        "x": 0.5193,
+        "y": 0.5476,
+        "w": 0.2604,
+        "h": 0.0503
+      },
+      "px": {
+        "x": 698,
+        "y": 414,
+        "w": 350,
+        "h": 38
+      },
+      "aspect": 9.2105,
+      "palette": [
+        {
+          "hex": "#f8f7eb",
+          "coverage": 0.7645
+        },
+        {
+          "hex": "#0b0b0b",
+          "coverage": 0.1391
+        },
+        {
+          "hex": "#cac9c6",
+          "coverage": 0.0446
+        },
+        {
+          "hex": "#9f9e9c",
+          "coverage": 0.0266
+        },
+        {
+          "hex": "#4f4f4f",
+          "coverage": 0.0253
+        }
+      ],
+      "detail": {
+        "energy": 88.9944
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 23,
+          "capHeightPx": 18.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6597,
+          "advTall": 0.5498,
+          "advX": 0.6597,
+          "gap": 0.11,
+          "xRatio": 0.7605,
+          "stemW": 0.2097,
+          "contrast": 1.1463,
+          "serif": 0.8782,
+          "densTall": 0.5914,
+          "densX": 0.6419,
+          "weight": 0.5914
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "card-summary",
+      "kind": "text",
+      "note": "Three-line AI executive summary paragraph on ruled lines",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "box": {
+        "x": 0.5193,
+        "y": 0.6005,
+        "w": 0.3423,
+        "h": 0.1164
+      },
+      "px": {
+        "x": 698,
+        "y": 454,
+        "w": 460,
+        "h": 88
+      },
+      "aspect": 5.2273,
+      "palette": [
+        {
+          "hex": "#f5f3e9",
+          "coverage": 0.8926
+        },
+        {
+          "hex": "#bbbab6",
+          "coverage": 0.0449
+        },
+        {
+          "hex": "#101010",
+          "coverage": 0.0251
+        },
+        {
+          "hex": "#84827f",
+          "coverage": 0.0231
+        },
+        {
+          "hex": "#494845",
+          "coverage": 0.0142
+        }
+      ],
+      "detail": {
+        "energy": 54.4697
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 141,
+          "capHeightPx": 12.3,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.54,
+          "advTall": 0.5938,
+          "advX": 0.5667,
+          "gap": 0.054,
+          "xRatio": 0.673,
+          "stemW": 0.1626,
+          "contrast": 1.3643,
+          "serif": 1.0164,
+          "densTall": 0.4955,
+          "densX": 0.5741,
+          "weight": 0.4955
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium",
+        "chosen": {
+          "family": "Libre Caslon Text",
+          "weight": 400,
+          "fontSizePx": 15,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 22,
+            "capHeightPx": 12.4,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.593,
+            "advTall": 0.6335,
+            "advX": 0.5661,
+            "gap": 0.1078,
+            "xRatio": 0.6836,
+            "stemW": 0.1629,
+            "contrast": 1.5104,
+            "serif": 0.26,
+            "densTall": 0.4628,
+            "densX": 0.5347,
+            "weight": 0.4628
+          },
+          "stamp": "620eed3920da"
+        }
+      }
+    },
+    {
+      "id": "card-tag-1",
+      "kind": "control",
+      "note": "#architecture rounded monospace tag badge",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "reviewGroup": "card-tags",
+      "box": {
+        "x": 0.5193,
+        "y": 0.7196,
+        "w": 0.0848,
+        "h": 0.037
+      },
+      "px": {
+        "x": 698,
+        "y": 544,
+        "w": 114,
+        "h": 28
+      },
+      "aspect": 4.0714,
+      "palette": [
+        {
+          "hex": "#f7f6ed",
+          "coverage": 0.9024
+        },
+        {
+          "hex": "#cac6c0",
+          "coverage": 0.0449
+        },
+        {
+          "hex": "#24231f",
+          "coverage": 0.0237
+        },
+        {
+          "hex": "#61665a",
+          "coverage": 0.0185
+        },
+        {
+          "hex": "#888888",
+          "coverage": 0.0106
+        }
+      ],
+      "detail": {
+        "energy": 28.9875
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "card-tag-2",
+      "kind": "control",
+      "note": "#redis rounded monospace tag badge",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "reviewGroup": "card-tags",
+      "box": {
+        "x": 0.6071,
+        "y": 0.7196,
+        "w": 0.0536,
+        "h": 0.037
+      },
+      "px": {
+        "x": 816,
+        "y": 544,
+        "w": 72,
+        "h": 28
+      },
+      "aspect": 2.5714,
+      "palette": [
+        {
+          "hex": "#f7f6ed",
+          "coverage": 0.8333
+        },
+        {
+          "hex": "#c4c4be",
+          "coverage": 0.125
+        },
+        {
+          "hex": "#323528",
+          "coverage": 0.0208
+        },
+        {
+          "hex": "#646464",
+          "coverage": 0.0167
+        },
+        {
+          "hex": "#181818",
+          "coverage": 0.0042
+        }
+      ],
+      "detail": {
+        "energy": 17.8447
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "card-links",
+      "kind": "text",
+      "note": "See also: #019, #031 cross-reference footer line",
+      "grid": null,
+      "parentId": "index-card-shell",
+      "box": {
+        "x": 0.5193,
+        "y": 0.7804,
+        "w": 0.1265,
+        "h": 0.0317
+      },
+      "px": {
+        "x": 698,
+        "y": 590,
+        "w": 170,
+        "h": 24
+      },
+      "aspect": 7.0833,
+      "palette": [
+        {
+          "hex": "#f4f3e8",
+          "coverage": 0.875
+        },
+        {
+          "hex": "#7f7b78",
+          "coverage": 0.0351
+        },
+        {
+          "hex": "#bbbab3",
+          "coverage": 0.0351
+        },
+        {
+          "hex": "#1c1a17",
+          "coverage": 0.0285
+        },
+        {
+          "hex": "#474741",
+          "coverage": 0.0263
+        }
+      ],
+      "detail": {
+        "energy": 39.9681
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 10.6,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6278,
+          "advTall": 0.6278,
+          "advX": 0.5964,
+          "gap": 0.1256,
+          "xRatio": 0.7726,
+          "stemW": 0.181,
+          "contrast": 1.1307,
+          "serif": 1.4736,
+          "densTall": 0.5406,
+          "densX": 0.5958,
+          "weight": 0.5406
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "brass-rail",
+      "kind": "chrome",
+      "note": "Bottom amber-brass divider band anchoring the tab bar",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.9788,
+        "w": 1,
+        "h": 0.0212
+      },
+      "px": {
+        "x": 0,
+        "y": 740,
+        "w": 1344,
+        "h": 16
+      },
+      "aspect": 84,
+      "palette": [
+        {
+          "hex": "#e8a859",
+          "coverage": 0.5791
+        },
+        {
+          "hex": "#e8e6d8",
+          "coverage": 0.1933
+        },
+        {
+          "hex": "#98632e",
+          "coverage": 0.1409
+        },
+        {
+          "hex": "#d8780c",
+          "coverage": 0.0867
+        }
+      ],
+      "detail": {
+        "energy": 14.5964
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "tab-summarize",
+      "kind": "control",
+      "note": "Notched amber-brass divider tab labeled Instant Summarization",
+      "grid": null,
+      "reviewGroup": "divider-tabs",
+      "box": {
+        "x": 0.2872,
+        "y": 0.9365,
+        "w": 0.1548,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 386,
+        "y": 708,
+        "w": 208,
+        "h": 36
+      },
+      "aspect": 5.7778,
+      "palette": [
+        {
+          "hex": "#e7a95c",
+          "coverage": 0.5839
+        },
+        {
+          "hex": "#e8e8d8",
+          "coverage": 0.238
+        },
+        {
+          "hex": "#8a5a1b",
+          "coverage": 0.1053
+        },
+        {
+          "hex": "#1c0d09",
+          "coverage": 0.0468
+        },
+        {
+          "hex": "#cea77b",
+          "coverage": 0.026
+        }
+      ],
+      "detail": {
+        "energy": 37.51
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "tab-tagging",
+      "kind": "control",
+      "note": "Notched amber-brass divider tab labeled Smart Tagging",
+      "grid": null,
+      "reviewGroup": "divider-tabs",
+      "box": {
+        "x": 0.4435,
+        "y": 0.9365,
+        "w": 0.1131,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 596,
+        "y": 708,
+        "w": 152,
+        "h": 36
+      },
+      "aspect": 4.2222,
+      "palette": [
+        {
+          "hex": "#d7790f",
+          "coverage": 0.6268
+        },
+        {
+          "hex": "#e8e8d8",
+          "coverage": 0.1989
+        },
+        {
+          "hex": "#97570e",
+          "coverage": 0.1021
+        },
+        {
+          "hex": "#1d0d08",
+          "coverage": 0.0458
+        },
+        {
+          "hex": "#482f15",
+          "coverage": 0.0264
+        }
+      ],
+      "detail": {
+        "energy": 22.7798
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "tab-linking",
+      "kind": "control",
+      "note": "Notched amber-brass divider tab labeled Auto-Linked Notes",
+      "grid": null,
+      "reviewGroup": "divider-tabs",
+      "box": {
+        "x": 0.558,
+        "y": 0.9365,
+        "w": 0.1443,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 750,
+        "y": 708,
+        "w": 194,
+        "h": 36
+      },
+      "aspect": 5.3889,
+      "palette": [
+        {
+          "hex": "#d7780e",
+          "coverage": 0.6234
+        },
+        {
+          "hex": "#e8e7d8",
+          "coverage": 0.2138
+        },
+        {
+          "hex": "#96570a",
+          "coverage": 0.0952
+        },
+        {
+          "hex": "#1f0a08",
+          "coverage": 0.0483
+        },
+        {
+          "hex": "#3d180e",
+          "coverage": 0.0193
+        }
+      ],
+      "detail": {
+        "energy": 26.2848
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    }
+  ],
+  "compSha256": "05e03d1630b525345b65bd82b918ccb5f5337975b6d157eb3f920587891b1207",
+  "regionsSource": {
+    "path": ".impeccable/build/regions.json",
+    "sha256": "8ca38b1ce73746875b467c8967d6096690cb72350a1f1d432b0af2af5167fa9d"
+  }
+}
