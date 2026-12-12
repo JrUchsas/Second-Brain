@@ -45,6 +45,8 @@ class AnalyzeNote implements ShouldQueue
                 'title' => ($this->refreshTitle || empty($this->note->title)) ? $analysis['title'] : $this->note->title,
                 'summary' => $analysis['summary'],
                 'ai_ideas' => $analysis['generated_ideas'] !== '' ? $analysis['generated_ideas'] : null,
+                'tasks' => $analysis['tasks'] ?? [],
+                'analysis_source' => $analysis['source'] ?? 'openai',
                 'status' => 'completed',
             ]);
 

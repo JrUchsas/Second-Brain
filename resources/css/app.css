@@ -199,3 +199,11 @@
 .markdown-body hr {
     @apply border-[#CBC8BA] dark:border-[#35332C] my-6;
 }
+
+.markdown-body a.sb-wiki-link {
+    @apply font-mono text-[0.875em] px-1.5 py-0.5 rounded bg-[#FCF2E2] dark:bg-[#2B2113] border border-[#E7A95C] dark:border-[#853E0D] text-[#853E0D] dark:text-[#E7A95C] no-underline hover:border-[#C73827] hover:text-[#C73827] dark:hover:border-[#E05240] dark:hover:text-[#E05240] transition;
+}
+
+.markdown-body a.sb-wiki-link-missing {
+    @apply font-mono text-[0.875em] px-1.5 py-0.5 rounded border border-dashed border-[#9E9B8E] dark:border-[#555246] text-[#6A6962] dark:text-[#9A9688] no-underline hover:border-[#C73827] hover:text-[#C73827] dark:hover:border-[#E05240] dark:hover:text-[#E05240] transition;
+}

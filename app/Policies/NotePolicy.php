@@ -30,4 +30,20 @@ class NotePolicy
     {
         return $note->user_id === $user->id;
     }
+
+    /**
+     * Determine whether the user can restore the soft-deleted model.
+     */
+    public function restore(User $user, Note $note): bool
+    {
+        return $note->user_id === $user->id;
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDelete(User $user, Note $note): bool
+    {
+        return $note->user_id === $user->id;
+    }
 }

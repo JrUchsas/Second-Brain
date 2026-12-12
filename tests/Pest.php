@@ -27,7 +27,7 @@ pest()->extend(TestCase::class)
         }
 
         $database = $connection->getDatabase();
-        foreach (['users', 'notebooks', 'notes', 'tags', 'password_reset_tokens', 'jobs', 'sessions', 'cache'] as $collection) {
+        foreach (['users', 'notebooks', 'notes', 'note_revisions', 'tags', 'password_reset_tokens', 'jobs', 'sessions', 'cache'] as $collection) {
             $database->selectCollection($collection)->deleteMany([]);
         }
     })

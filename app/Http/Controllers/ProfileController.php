@@ -50,10 +50,11 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->notes()->get()->each(function ($note) {
+        $user->notes()->withTrashed()->get()->each(function ($note) {
             $note->tags()->detach();
             $note->linkedNotes()->detach();
-            $note->delete();
+            $note->revisions()->delete();
+            $note->forceDelete();
         });
         $user->notebooks()->delete();
         $user->delete();

@@ -17,7 +17,7 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="ruled-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule shadow-[0_12px_28px_rgba(24,24,27,0.08)] p-6 sm:p-8 transition-all">
                 <div class="flex items-center justify-between pb-3 mb-6 border-b border-hairline dark:border-desk-rule font-mono text-[11px] tracking-[0.09em] uppercase text-ink-muted dark:text-[#9A9688]">
-                    <span>RAW NOTE // MARKDOWN</span>
+                    <span>RAW NOTE // MARKDOWN &amp; WIKI-LINKS</span>
                     <span class="text-vermilion dark:text-vermilion-dark font-medium">NEW INDEX CARD</span>
                 </div>
 
@@ -29,14 +29,31 @@
                     </div>
                     <div>
                         <h4 class="font-sans font-bold text-carbon dark:text-[#F4F3EB] text-sm">AI Instant Processing</h4>
-                        <p class="font-serif text-xs text-ink-body dark:text-[#C5C1B4] mt-1 leading-relaxed">Dump raw ideas, meeting notes, articles, or Markdown text below. Background workers distill a title, summary, actionable ideas, and normalized tags.</p>
+                        <p class="font-serif text-xs text-ink-body dark:text-[#C5C1B4] mt-1 leading-relaxed">Dump raw ideas, meeting notes, articles, or Markdown text below. Background workers distill a title, summary, actionable tasks, normalized tags, and bidirectional links.</p>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('notes.store') }}" class="space-y-6">
                     @csrf
 
-                    @if ($notebooks->isNotEmpty())
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="title" class="block font-mono text-xs uppercase tracking-[0.08em] font-medium text-ink-body dark:text-[#C5C1B4] mb-2">
+                                Title (Optional)
+                            </label>
+                            <input
+                                id="title"
+                                type="text"
+                                name="title"
+                                value="{{ old('title', $prefillTitle ?? '') }}"
+                                placeholder="Leave blank for AI auto-title"
+                                class="w-full rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] text-sm focus:border-vermilion focus:ring focus:ring-vermilion/20 p-2.5"
+                            />
+                            @error('title')
+                                <p class="mt-2 text-sm text-vermilion dark:text-vermilion-dark font-medium">{{ $message }}</p>
+                            @enderror
+                        </div>
+
                         <div>
                             <label for="notebook_id" class="block font-mono text-xs uppercase tracking-[0.08em] font-medium text-ink-body dark:text-[#C5C1B4] mb-2">
                                 Notebook / Box (Optional)
@@ -49,7 +66,7 @@
                                 <option value="">None (General)</option>
                                 @foreach ($notebooks as $nb)
                                     <option value="{{ $nb->id }}" {{ old('notebook_id') == $nb->id ? 'selected' : '' }}>
-                                        {{ $nb->name }}
+                                        {{ $nb->iconEmoji() }} {{ $nb->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -57,21 +74,20 @@
                                 <p class="mt-2 text-sm text-vermilion dark:text-vermilion-dark font-medium">{{ $message }}</p>
                             @enderror
                         </div>
-                    @endif
+                    </div>
 
                     <div>
                         <label for="content" class="block font-mono text-xs uppercase tracking-[0.08em] font-medium text-ink-body dark:text-[#C5C1B4] mb-2">
                             Raw Note Content (Markdown supported)
                         </label>
-                        <textarea
-                            id="content"
-                            name="content"
-                            rows="11"
-                            required
-                            autofocus
-                            placeholder="Type or paste rough notes here... (e.g. meeting takeaways, paper excerpts, project fragments)"
-                            class="w-full rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] placeholder:text-ink-muted dark:placeholder:text-[#9A9688] focus:border-vermilion focus:ring focus:ring-vermilion/20 font-mono leading-relaxed p-4 text-[15px]"
-                        >{{ old('content') }}</textarea>
+                        @include('notes.partials.markdown-editor', [
+                            'name' => 'content',
+                            'initialContent' => old('content', ''),
+                            'draftKey' => 'sb_draft_new',
+                            'rows' => 11,
+                            'wikiCandidates' => $wikiCandidates ?? [],
+                            'autofocus' => true,
+                        ])
 
                         @error('content')
                             <p class="mt-2 text-sm text-vermilion dark:text-vermilion-dark font-medium">{{ $message }}</p>

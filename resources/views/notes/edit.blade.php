@@ -17,7 +17,7 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="ruled-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule shadow-[0_12px_28px_rgba(24,24,27,0.08)] p-6 sm:p-8">
                 <div class="flex items-center justify-between pb-3 mb-6 border-b border-hairline dark:border-desk-rule font-mono text-[11px] tracking-[0.09em] uppercase text-ink-muted dark:text-[#9A9688]">
-                    <span>EDIT NOTE</span>
+                    <span>EDIT NOTE // REVISION SNAPSHOT SAVED AUTOMATICALLY</span>
                     <span class="text-vermilion dark:text-vermilion-dark font-medium tabular-nums">CARD #{{ $note->shortCode() }}</span>
                 </div>
 
@@ -55,7 +55,7 @@
                                 <option value="">None (General)</option>
                                 @foreach ($notebooks as $nb)
                                     <option value="{{ $nb->id }}" {{ old('notebook_id', $note->notebook_id) == $nb->id ? 'selected' : '' }}>
-                                        {{ $nb->name }}
+                                        {{ $nb->iconEmoji() }} {{ $nb->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -84,15 +84,15 @@
 
                     <div>
                         <label for="content" class="block font-mono text-xs uppercase tracking-[0.08em] font-medium text-ink-body dark:text-[#C5C1B4] mb-2">
-                            Content (Markdown supported)
+                            Content (Markdown &amp; [[Wiki-Links]] supported)
                         </label>
-                        <textarea
-                            id="content"
-                            name="content"
-                            rows="12"
-                            required
-                            class="w-full rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] focus:border-vermilion focus:ring focus:ring-vermilion/20 font-mono leading-relaxed p-4 text-[15px]"
-                        >{{ old('content', $note->content) }}</textarea>
+                        @include('notes.partials.markdown-editor', [
+                            'name' => 'content',
+                            'initialContent' => old('content', $note->content),
+                            'draftKey' => 'sb_draft_edit_'.$note->id,
+                            'rows' => 12,
+                            'wikiCandidates' => $wikiCandidates ?? [],
+                        ])
                         @error('content')
                             <p class="mt-2 text-sm text-vermilion dark:text-vermilion-dark font-medium">{{ $message }}</p>
                         @enderror
@@ -108,7 +108,7 @@
                         </button>
 
                         <button type="submit" name="reanalyze" value="1" class="inline-flex items-center gap-2 px-5 py-2 rounded bg-vermilion hover:bg-vermilion-hover dark:bg-vermilion-dark dark:hover:bg-vermilion text-[#FAF7F0] font-sans font-medium text-sm transition">
-                            Save & Re-analyze with AI
+                            Save &amp; Re-analyze with AI
                         </button>
                     </div>
                 </form>

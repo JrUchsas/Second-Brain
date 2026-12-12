@@ -24,6 +24,7 @@ class StoreNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'title' => ['nullable', 'string', 'max:255'],
             'content' => ['required', 'string', 'min:3'],
             'notebook_id' => [
                 'nullable',

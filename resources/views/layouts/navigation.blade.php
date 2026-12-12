@@ -11,22 +11,44 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-7 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('notes.index')" :active="request()->routeIs('notes.index')">
-                        {{ __('Second Brain Notes') }}
+                <div class="hidden space-x-6 sm:-my-px sm:ms-8 sm:flex">
+                    <x-nav-link :href="route('notes.index')" :active="request()->routeIs('notes.index') || request()->routeIs('notes.search')">
+                        {{ __('Notes') }}
                     </x-nav-link>
                     <x-nav-link :href="route('graph')" :active="request()->routeIs('graph')">
                         <svg class="w-4 h-4 me-1.5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                             <circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/>
                             <path stroke-linecap="round" d="M8.2 10.8 14.8 7.2M8.2 13.2l6.6 3.6"/>
                         </svg>
-                        {{ __('Knowledge Graph') }}
+                        {{ __('Graph') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('ask.index')" :active="request()->routeIs('ask.*')">
+                        <svg class="w-4 h-4 me-1.5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-4 4v-4z" />
+                        </svg>
+                        {{ __('Ask Brain') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('tags.index')" :active="request()->routeIs('tags.*')">
+                        {{ __('Tags') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('notes.trash')" :active="request()->routeIs('notes.trash')">
+                        {{ __('Trash') }}
                     </x-nav-link>
                 </div>
             </div>
 
-            <!-- Right Nav Actions: Dark Mode Switch + Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-3">
+            <!-- Right Nav Actions: Quick Capture + New Note + Dark Mode Switch + Settings Dropdown -->
+            <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-2.5">
+                <button
+                    type="button"
+                    @click="$dispatch('open-quick-capture')"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline dark:border-desk-rule bg-rag-deep dark:bg-desk text-carbon dark:text-[#F4F3EB] hover:border-vermilion dark:hover:border-vermilion-dark font-mono text-[11px] uppercase tracking-wider transition"
+                    title="Quick Capture (Press Q)"
+                >
+                    <span>Quick Slip</span>
+                    <kbd class="px-1 py-0.2 rounded bg-rag dark:bg-desk-card border border-hairline dark:border-desk-rule text-[10px]">Q</kbd>
+                </button>
+
                 <a href="{{ route('notes.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-vermilion hover:bg-vermilion-hover dark:bg-vermilion-dark dark:hover:bg-vermilion text-[#FAF7F0] font-sans text-xs font-medium tracking-wide transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
@@ -42,11 +64,9 @@
                     title="Toggle Dark / Light Mode"
                     aria-label="Toggle Dark / Light Mode"
                 >
-                    <!-- Sun Icon (shown in Dark mode) -->
                     <svg x-show="isDark" class="w-4 h-4 text-brass-mid" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
-                    <!-- Moon Icon (shown in Light mode) -->
                     <svg x-show="!isDark" class="w-4 h-4 text-carbon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
@@ -87,6 +107,14 @@
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden gap-2">
                 <button
+                    @click="$dispatch('open-quick-capture')"
+                    type="button"
+                    class="px-2.5 py-1.5 rounded bg-vermilion text-[#FAF7F0] text-xs font-medium"
+                >
+                    + Slip
+                </button>
+
+                <button
                     @click="window.toggleDarkMode()"
                     type="button"
                     class="p-2 rounded border border-hairline dark:border-desk-rule text-ink-body dark:text-[#C5C1B4] hover:bg-rag-deep dark:hover:bg-desk"
@@ -114,10 +142,19 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-rag dark:bg-desk-card border-b border-[#9E9B8E] dark:border-desk-rule">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('notes.index')" :active="request()->routeIs('notes.index')">
-                {{ __('Second Brain Notes') }}
+                {{ __('Notes') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('graph')" :active="request()->routeIs('graph')">
                 {{ __('Knowledge Graph') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('ask.index')" :active="request()->routeIs('ask.*')">
+                {{ __('Ask Brain') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('tags.index')" :active="request()->routeIs('tags.*')">
+                {{ __('Tags') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('notes.trash')" :active="request()->routeIs('notes.trash')">
+                {{ __('Trash') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('notes.create')" :active="request()->routeIs('notes.create')">
                 {{ __('New Note') }}

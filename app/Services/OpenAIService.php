@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Note;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -9,26 +11,27 @@ use Illuminate\Support\Str;
 class OpenAIService
 {
     /**
-     * Analyze raw note content or topic prompt, returning title, summary, tags, and AI generated ideas.
+     * Analyze raw note content or topic prompt, returning title, summary, tags, ideas, tasks, and source.
      *
-     * @return array{title: string, summary: string, tags: list<string>, generated_ideas: string, tasks: list<string>}
+     * @return array{title: string, summary: string, tags: list<string>, generated_ideas: string, tasks: list<array{text: string, done: bool}>, source: string}
      */
     public function analyze(string $content): array
     {
-        $clean = trim(preg_replace('/\s+/', ' ', $content));
+        $clean = trim(preg_replace('/\s+/u', ' ', $content) ?? $content);
 
-        // Check if content is empty or gibberish
         if ($this->isGibberish($clean)) {
             $res = $this->meaninglessResponse($clean);
             $res['tasks'] = [];
+            $res['source'] = 'invalid_input';
 
             return $res;
         }
 
-        // Auto-correct misspelled words and typos
         $correctedContent = $this->correctSpelling($clean);
 
         $apiKey = config('services.openai.key');
+        $model = (string) config('services.openai.model', 'gpt-4o-mini');
+        $timeout = (int) config('services.openai.timeout', 15);
 
         if (! empty($apiKey)) {
             try {
@@ -36,14 +39,14 @@ class OpenAIService
                     'Authorization' => 'Bearer '.$apiKey,
                     'Content-Type' => 'application/json',
                 ])
-                    ->timeout(15)
+                    ->timeout($timeout)
                     ->post('https://api.openai.com/v1/chat/completions', [
-                        'model' => 'gpt-4o-mini',
+                        'model' => $model,
                         'response_format' => ['type' => 'json_object'],
                         'messages' => [
                             [
                                 'role' => 'system',
-                                'content' => 'You are an AI Second Brain knowledge engine. Analyze the provided note text or prompt. Return a JSON object with exact keys: "title" (concise title), "summary" (2-sentence summary), "tags" (array of 3-5 tags), "generated_ideas" (3-5 markdown bullet points).',
+                                'content' => 'You are an AI Second Brain knowledge engine. Analyze the provided note text or prompt. Return a JSON object with exact keys: "title" (concise title), "summary" (2-sentence summary), "tags" (array of 3-5 lowercase tags), "generated_ideas" (3-5 markdown bullet points), "tasks" (array of up to 5 concrete short action item strings extracted from or suggested by the note).',
                             ],
                             [
                                 'role' => 'user',
@@ -59,12 +62,22 @@ class OpenAIService
                     $decoded = json_decode($rawMessage, true);
 
                     if (is_array($decoded) && ! empty($decoded['title'])) {
+                        $rawTasks = is_array($decoded['tasks'] ?? null) ? $decoded['tasks'] : [];
+                        $tasks = [];
+                        foreach (array_slice($rawTasks, 0, 5) as $taskItem) {
+                            $text = is_array($taskItem) ? trim((string) ($taskItem['text'] ?? '')) : trim((string) $taskItem);
+                            if ($text !== '') {
+                                $tasks[] = ['text' => $text, 'done' => false];
+                            }
+                        }
+
                         return [
                             'title' => (string) ($decoded['title'] ?? 'Untitled Note'),
                             'summary' => (string) ($decoded['summary'] ?? ''),
                             'tags' => is_array($decoded['tags'] ?? null) ? array_values(array_map('strval', $decoded['tags'])) : [],
                             'generated_ideas' => (string) ($decoded['generated_ideas'] ?? ''),
-                            'tasks' => [],
+                            'tasks' => $tasks,
+                            'source' => 'openai',
                         ];
                     }
                 }
@@ -76,9 +89,91 @@ class OpenAIService
         }
 
         $fallback = $this->fallbackAnalysis($correctedContent);
-        $fallback['tasks'] = [];
+        $fallback['tasks'] = $this->extractTasksLocally($content, $fallback['generated_ideas']);
+        $fallback['source'] = 'local_nlp';
 
         return $fallback;
+    }
+
+    /**
+     * Answer a user question grounded in retrieved Second Brain notes.
+     *
+     * @param  Collection<int, Note>  $contextNotes
+     * @return array{answer: string, source: string, cited_ids: list<string>}
+     */
+    public function answerQuestion(string $question, Collection $contextNotes): array
+    {
+        if ($contextNotes->isEmpty()) {
+            return [
+                'answer' => 'No matching notes were found in your Second Brain for this question yet. Try capturing a note on this topic or broadening your keywords.',
+                'source' => 'local_nlp',
+                'cited_ids' => [],
+            ];
+        }
+
+        $contextBlocks = $contextNotes->map(function (Note $note): string {
+            $tags = $note->tags->pluck('name')->map(fn (string $t): string => '#'.$t)->implode(' ');
+            $body = Str::limit(trim((string) $note->content), 900);
+
+            return "CARD #{$note->shortCode()} (ID: {$note->id})\nTitle: ".($note->title ?: 'Untitled Note')
+                .($tags !== '' ? "\nTags: {$tags}" : '')
+                .(! empty($note->summary) ? "\nSummary: {$note->summary}" : '')
+                ."\nContent: {$body}";
+        })->implode("\n\n---\n\n");
+
+        $apiKey = config('services.openai.key');
+        $model = (string) config('services.openai.model', 'gpt-4o-mini');
+        $timeout = (int) config('services.openai.timeout', 15);
+
+        if (! empty($apiKey)) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer '.$apiKey,
+                    'Content-Type' => 'application/json',
+                ])
+                    ->timeout($timeout)
+                    ->post('https://api.openai.com/v1/chat/completions', [
+                        'model' => $model,
+                        'messages' => [
+                            [
+                                'role' => 'system',
+                                'content' => 'You are the user\'s Second Brain assistant. Answer ONLY from the provided index cards. Cite specific cards inline like `CARD #042`. Be concise, structured in Markdown, and state clearly if something is not covered in the notes.',
+                            ],
+                            [
+                                'role' => 'user',
+                                'content' => "Question: {$question}\n\nRelevant Cards:\n{$contextBlocks}",
+                            ],
+                        ],
+                        'temperature' => 0.2,
+                    ]);
+
+                if ($response->successful()) {
+                    $answer = trim((string) ($response->json('choices.0.message.content') ?? ''));
+                    if ($answer !== '') {
+                        return [
+                            'answer' => $answer,
+                            'source' => 'openai',
+                            'cited_ids' => $contextNotes->pluck('id')->map(fn (mixed $id): string => (string) $id)->values()->all(),
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning("OpenAI Q&A call failed: {$e->getMessage()}. Using local synthesis.");
+            }
+        }
+
+        $lines = ["Based on **{$contextNotes->count()}** matching card(s) in your slipbox:\n"];
+        foreach ($contextNotes as $note) {
+            $title = $note->title ?: 'Untitled Note';
+            $snippet = $note->summary ?: Str::limit(trim(preg_replace('/\s+/u', ' ', (string) $note->content) ?? ''), 180);
+            $lines[] = "- **CARD #{$note->shortCode()} — {$title}**: {$snippet}";
+        }
+
+        return [
+            'answer' => implode("\n", $lines),
+            'source' => 'local_nlp',
+            'cited_ids' => $contextNotes->pluck('id')->map(fn (mixed $id): string => (string) $id)->values()->all(),
+        ];
     }
 
     /**
@@ -178,24 +273,18 @@ class OpenAIService
      */
     protected function isGibberish(string $content): bool
     {
-        $clean = trim(strtolower(preg_replace('/[^a-zA-Z0-9\s]/', '', $content)));
+        $unicodeClean = trim((string) preg_replace('/[^\p{L}\p{N}\s]/u', '', $content));
 
-        if (strlen($clean) < 3) {
+        if (mb_strlen($unicodeClean) < 3) {
             return true;
         }
 
-        $lettersOnly = preg_replace('/[^a-z]/i', '', $clean);
-        $len = strlen($lettersOnly);
-
-        if ($len > 0) {
-            preg_match_all('/[aeiouy]/i', $lettersOnly, $vowels);
-            $vowelRatio = count($vowels[0] ?? []) / $len;
-
-            if ($len >= 6 && ($vowelRatio < 0.15 || $vowelRatio > 0.70)) {
-                return true;
-            }
+        // Allow non-Latin scripts (Bangla, Arabic, CJK, Cyrillic, accented text) without English vowel checks.
+        if (preg_match('/[^\x00-\x7F]/u', $unicodeClean) === 1) {
+            return false;
         }
 
+        $lower = strtolower($unicodeClean);
         $mashPatterns = [
             'asdf', 'sdfg', 'dfgh', 'fghj', 'ghjk', 'hjkl',
             'qwerty', 'werty', 'zxcv', 'xcvb', 'cvbn',
@@ -204,12 +293,68 @@ class OpenAIService
         ];
 
         foreach ($mashPatterns as $pattern) {
-            if (str_contains($clean, $pattern)) {
+            if (str_contains($lower, $pattern)) {
                 return true;
             }
         }
 
+        // Only apply English vowel-ratio heuristic when the input is purely ASCII letters (not numbers/URLs/code).
+        if (preg_match('/^[a-zA-Z\s]+$/', $unicodeClean) === 1) {
+            $lettersOnly = preg_replace('/[^a-z]/i', '', $unicodeClean) ?? '';
+            $len = strlen($lettersOnly);
+
+            if ($len >= 6) {
+                preg_match_all('/[aeiouy]/i', $lettersOnly, $vowels);
+                $vowelRatio = count($vowels[0] ?? []) / $len;
+
+                if ($vowelRatio < 0.15 || $vowelRatio > 0.70) {
+                    return true;
+                }
+            }
+        }
+
         return false;
+    }
+
+    /**
+     * Extract concrete action items locally from markdown checklists, TODO lines, or generated ideas.
+     *
+     * @return list<array{text: string, done: bool}>
+     */
+    protected function extractTasksLocally(string $rawContent, string $generatedIdeas): array
+    {
+        $tasks = [];
+        $lines = preg_split('/\r\n|\r|\n/', $rawContent) ?: [];
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if (preg_match('/^[-*]\s+\[( |x|X)\]\s+(.+)$/', $trimmed, $m)) {
+                $tasks[] = [
+                    'text' => Str::limit(trim($m[2]), 140),
+                    'done' => strtolower($m[1]) === 'x',
+                ];
+            } elseif (preg_match('/^(?:TODO|TASK|ACTION):\s*(.+)$/i', $trimmed, $m)) {
+                $tasks[] = [
+                    'text' => Str::limit(trim($m[1]), 140),
+                    'done' => false,
+                ];
+            }
+        }
+
+        if (empty($tasks) && $generatedIdeas !== '') {
+            foreach (preg_split('/\r\n|\r|\n/', $generatedIdeas) ?: [] as $ideaLine) {
+                $clean = trim(preg_replace('/^[•\-*]\s*/', '', trim($ideaLine)) ?? '');
+                $clean = preg_replace('/\*\*([^*]+)\*\*:\s*/', '$1: ', $clean) ?? $clean;
+                if ($clean !== '') {
+                    $tasks[] = [
+                        'text' => Str::limit($clean, 140),
+                        'done' => false,
+                    ];
+                }
+            }
+        }
+
+        return array_slice($tasks, 0, 5);
     }
 
     /**
@@ -236,11 +381,15 @@ class OpenAIService
      */
     protected function fallbackAnalysis(string $content): array
     {
-        $clean = trim(preg_replace('/\s+/', ' ', $content));
-        $lower = strtolower($clean);
+        $clean = trim(preg_replace('/\s+/u', ' ', $content) ?? $content);
+        $lower = mb_strtolower($clean);
 
         preg_match_all('/\b[a-zA-Z]{3,}\b/', $lower, $matches);
         $words = $matches[0] ?? [];
+        if (empty($words)) {
+            preg_match_all('/[\p{L}\p{N}]{2,}/u', $lower, $unicodeMatches);
+            $words = $unicodeMatches[0] ?? [];
+        }
         $stopWords = [
             'about', 'above', 'across', 'after', 'again', 'against', 'almost', 'alone', 'along', 'already', 'also',
             'although', 'always', 'among', 'another', 'other', 'there', 'these', 'those', 'where', 'which', 'while',
@@ -254,8 +403,8 @@ class OpenAIService
             $tags = ['notes', 'knowledge', 'ideas'];
         }
 
-        $mainTopic = ! empty($keywords[0]) ? ucfirst($keywords[0]) : 'Topic';
-        $secondaryTopic = ! empty($keywords[1]) ? ucfirst($keywords[1]) : 'Insights';
+        $mainTopic = ! empty($keywords[0]) ? Str::ucfirst($keywords[0]) : 'Topic';
+        $secondaryTopic = ! empty($keywords[1]) ? Str::ucfirst($keywords[1]) : 'Insights';
 
         // 1. Groceries & Shopping List
         if (preg_match('/\b(grocery|groceries|supermarket|market|milk|eggs|bread|apples|fruits|produce|food)\b/i', $lower)) {

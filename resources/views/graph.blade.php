@@ -27,6 +27,9 @@
             error: null,
             empty: false,
             notebookFilter: '',
+            tagFilter: '',
+            includeTags: true,
+            physicsEnabled: true,
             searchNode: '',
             selectedNode: null,
             rawNodes: [],
@@ -100,6 +103,8 @@
                 if (isLink) {
                     return {
                         id: edge.id,
+                        title: edge.title || 'Linked cards',
+                        width: edge.width || 2,
                         color: isDark
                             ? { color: '#E05240', highlight: '#F27D6D', hover: '#F27D6D', opacity: 0.85 }
                             : { color: '#C73827', highlight: '#A92D1F', hover: '#A92D1F', opacity: 0.78 }
@@ -111,6 +116,12 @@
                         ? { color: '#444137', highlight: '#E7A95C', hover: '#E7A95C', opacity: 0.85 }
                         : { color: '#B5B1A3', highlight: '#853E0D', hover: '#853E0D', opacity: 0.8 }
                 };
+            },
+            togglePhysics() {
+                this.physicsEnabled = !this.physicsEnabled;
+                if (this.network) {
+                    this.network.setOptions({ physics: { enabled: this.physicsEnabled } });
+                }
             },
             updateTheme(isDark) {
                 if (!this.network || !this.nodesDataSet || !this.edgesDataSet) return;
@@ -133,9 +144,19 @@
                 this.loading = true;
                 this.error = null;
                 this.selectedNode = null;
-                const url = this.notebookFilter
-                    ? '{{ route('graph.data') }}?notebook=' + encodeURIComponent(this.notebookFilter)
-                    : '{{ route('graph.data') }}';
+
+                if (typeof window.vis === 'undefined') {
+                    this.loading = false;
+                    this.error = 'Graph visualization library (vis-network) could not load. Check your network connection and retry.';
+                    return;
+                }
+
+                const params = new URLSearchParams();
+                if (this.notebookFilter) params.set('notebook', this.notebookFilter);
+                if (this.tagFilter) params.set('tag', this.tagFilter);
+                params.set('include_tags', this.includeTags ? '1' : '0');
+
+                const url = '{{ route('graph.data') }}?' + params.toString();
 
                 fetch(url)
                     .then(res => {
@@ -153,7 +174,7 @@
                         this.rawEdges = (data.edges || []).map((e, idx) => ({
                             ...e,
                             id: e.id || ('edge_' + idx),
-                            _isLink: e.width === 2
+                            _isLink: (e.width || 1) >= 2
                         }));
 
                         this.empty = this.rawNodes.length === 0;
@@ -192,6 +213,7 @@
                                 smooth: { type: 'continuous' }
                             },
                             physics: {
+                                enabled: this.physicsEnabled,
                                 solver: 'forceAtlas2Based',
                                 forceAtlas2Based: {
                                     gravitationalConstant: -35,
@@ -202,7 +224,8 @@
                             },
                             interaction: {
                                 hover: true,
-                                zoomView: true
+                                zoomView: true,
+                                tooltipDelay: 120
                             }
                         };
 
@@ -257,6 +280,22 @@
     >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
+            <!-- Notebook Color Legend -->
+            @if ($notebooks->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-md border border-hairline dark:border-desk-rule bg-rag dark:bg-desk-card font-mono text-[11px]">
+                    <span class="uppercase tracking-wider text-ink-muted dark:text-[#9A9688]">Legend:</span>
+                    <span class="inline-flex items-center gap-1.5 text-ink-body dark:text-[#C5C1B4]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-vermilion"></span> General Notes
+                    </span>
+                    @foreach ($notebooks as $nb)
+                        <span class="inline-flex items-center gap-1.5 text-ink-body dark:text-[#C5C1B4]">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $nb->hexColor() }}"></span>
+                            {{ $nb->iconEmoji() }} {{ $nb->name }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Graph Container Box -->
             <div class="bg-rag dark:bg-desk-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule shadow-[0_12px_28px_rgba(24,24,27,0.08)] overflow-hidden relative">
 
@@ -272,15 +311,15 @@
 
                 <!-- Canvas Controls Header -->
                 <div class="p-4 border-b border-hairline dark:border-desk-rule flex flex-wrap items-center justify-between gap-4 bg-rag-deep dark:bg-desk-elevated">
-                    <div class="flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-wider">
+                    <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-wider">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-vermilion dark:bg-vermilion-dark"></span>
-                            <span class="text-ink-body dark:text-[#C5C1B4]">Notes (by notebook)</span>
+                            <span class="text-ink-body dark:text-[#C5C1B4]">Notes (size = connections)</span>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-brass dark:bg-brass-mid"></span>
-                            <span class="text-ink-body dark:text-[#C5C1B4]">#Tags</span>
-                        </div>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-ink-body dark:text-[#C5C1B4]">
+                            <input type="checkbox" x-model="includeTags" @change="fetchAndRender()" class="rounded border-[#9E9B8E] text-vermilion focus:ring-vermilion">
+                            <span>Show #Tags</span>
+                        </label>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
@@ -291,26 +330,45 @@
                         >
                             <option value="">All Notebooks</option>
                             @foreach ($notebooks as $nb)
-                                <option value="{{ $nb->id }}">{{ $nb->name }}</option>
+                                <option value="{{ $nb->id }}">{{ $nb->iconEmoji() }} {{ $nb->name }}</option>
                             @endforeach
                         </select>
+
+                        @if ($tags->isNotEmpty())
+                            <select
+                                x-model="tagFilter"
+                                @change="fetchAndRender()"
+                                class="text-xs rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] py-1.5 pl-2.5 pr-7 font-mono focus:border-vermilion"
+                            >
+                                <option value="">All #Tags</option>
+                                @foreach ($tags as $tagItem)
+                                    <option value="{{ $tagItem['name'] }}">#{{ $tagItem['name'] }} ({{ $tagItem['count'] }})</option>
+                                @endforeach
+                            </select>
+                        @endif
 
                         <input
                             type="text"
                             x-model="searchNode"
                             @keydown.enter.prevent="focusNodeBySearch()"
                             placeholder="Find node..."
-                            class="text-xs rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] placeholder:text-ink-muted py-1.5 px-2.5 w-40 focus:border-vermilion"
+                            class="text-xs rounded border-[#BDBAA9] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk text-carbon dark:text-[#F4F3EB] placeholder:text-ink-muted py-1.5 px-2.5 w-36 focus:border-vermilion"
                         />
+
+                        <button
+                            @click="togglePhysics()"
+                            type="button"
+                            :class="physicsEnabled ? 'bg-rag dark:bg-desk text-carbon dark:text-[#F4F3EB]' : 'bg-brass-mid border-brass-border text-carbon'"
+                            class="px-3 py-1.5 rounded border border-[#9E9B8E] dark:border-desk-rule text-xs font-medium hover:border-vermilion transition"
+                        >
+                            <span x-text="physicsEnabled ? 'Freeze Layout' : 'Resume Physics'"></span>
+                        </button>
 
                         <button
                             @click="if (network) network.fit()"
                             type="button"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#9E9B8E] dark:border-desk-rule bg-rag dark:bg-desk text-xs font-medium text-carbon dark:text-[#F4F3EB] hover:border-vermilion transition"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-                            </svg>
                             Reset Zoom
                         </button>
                     </div>
@@ -353,6 +411,9 @@
 
                     <template x-if="selectedNode?.group === 'notes'">
                         <div>
+                            <div class="font-mono text-[10.5px] text-ink-muted dark:text-[#9A9688] mt-1 tabular-nums">
+                                CARD #<span x-text="selectedNode?.short_code"></span> &middot; <span x-text="selectedNode?.link_count ?? 0"></span> linked card(s)
+                            </div>
                             <p class="font-serif text-xs text-ink-body dark:text-[#C5C1B4] mt-1.5 line-clamp-3 leading-relaxed" x-text="selectedNode?.summary"></p>
                             <a :href="'/notes/' + selectedNode?.note_id" class="mt-3 inline-flex items-center gap-1 text-xs font-mono text-vermilion dark:text-vermilion-dark hover:underline">
                                 Open Card &rarr;

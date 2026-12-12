@@ -28,7 +28,7 @@
                             <option value="">None (General)</option>
                             @foreach ($notebooks as $nb)
                                 <option value="{{ $nb->id }}" {{ $note->notebook_id === $nb->id ? 'selected' : '' }}>
-                                    {{ $nb->name }}
+                                    {{ $nb->iconEmoji() }} {{ $nb->name }}
                                 </option>
                             @endforeach
                         </select>
@@ -60,6 +60,16 @@
                     </span>
                 @endif
 
+                @if ($note->analysis_source === 'local_nlp')
+                    <span class="inline-flex items-center px-2 py-1 rounded text-[10.5px] font-mono uppercase tracking-wider bg-rag-deep dark:bg-desk-elevated text-ink-muted dark:text-[#9A9688] border border-hairline dark:border-desk-rule" title="Analyzed with local multi-domain NLP fallback">
+                        Local NLP
+                    </span>
+                @elseif ($note->analysis_source === 'openai')
+                    <span class="inline-flex items-center px-2 py-1 rounded text-[10.5px] font-mono uppercase tracking-wider bg-rag-deep dark:bg-desk-elevated text-ink-muted dark:text-[#9A9688] border border-hairline dark:border-desk-rule">
+                        OpenAI
+                    </span>
+                @endif
+
                 <form action="{{ route('notes.pin', $note) }}" method="POST">
                     @csrf
                     @method('PATCH')
@@ -83,11 +93,11 @@
                     Export .md
                 </a>
 
-                <form action="{{ route('notes.destroy', $note) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this note?');">
+                <form action="{{ route('notes.destroy', $note) }}" method="POST" onsubmit="return confirm('Move this note to Trash?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#E5ABA5] dark:border-[#5D241E] bg-[#FBEAE8] dark:bg-[#2C1513] text-[#9E2B1E] dark:text-[#F1948A] hover:bg-[#9E2B1E] hover:text-[#FAF7F0] font-medium text-xs transition">
-                        Delete
+                        Trash
                     </button>
                 </form>
             </div>
@@ -102,6 +112,7 @@
         $normalizedIdeas = $note->ai_ideas
             ? preg_replace('/^•\s+/m', '- ', $note->ai_ideas)
             : null;
+        $tasks = $note->normalizedTasks();
     @endphp
 
     <div
@@ -109,6 +120,7 @@
             status: '{{ $note->status }}',
             pollTimer: null,
             attempts: 0,
+            showRevisions: false,
             init() {
                 if (this.status === 'pending' || this.status === 'processing') {
                     this.pollTimer = setInterval(async () => {
@@ -181,11 +193,43 @@
                     </div>
                 @endif
 
-                <!-- Full Content (Rendered Markdown) -->
+                <!-- Full Content (Rendered Markdown + Wiki-Links) -->
                 <div class="markdown-body max-w-[68ch]">
-                    {!! Str::markdown($note->content, $markdownOptions) !!}
+                    {!! $renderedContent ?? Str::markdown($note->content, $markdownOptions) !!}
                 </div>
             </div>
+
+            <!-- Action Items Checklist -->
+            @if (! empty($tasks))
+                <div class="ruled-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule p-6 sm:p-7">
+                    <h4 class="font-sans font-bold text-carbon dark:text-[#F4F3EB] text-base mb-4 pb-3 border-b border-hairline dark:border-desk-rule flex items-center justify-between">
+                        <span>Action Items</span>
+                        <span class="font-mono text-[11px] text-ink-muted dark:text-[#9A9688] tabular-nums">
+                            {{ collect($tasks)->where('done', true)->count() }}/{{ count($tasks) }} done
+                        </span>
+                    </h4>
+                    <ul class="space-y-2.5">
+                        @foreach ($tasks as $idx => $task)
+                            <li>
+                                <form action="{{ route('notes.tasks.toggle', [$note, $idx]) }}" method="POST" class="flex items-start gap-3">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 transition {{ $task['done'] ? 'bg-vermilion border-vermilion text-[#FAF7F0]' : 'border-[#9E9B8E] dark:border-desk-rule bg-[#FCFBF6] dark:bg-desk' }}" aria-label="Toggle action item">
+                                        @if ($task['done'])
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        @endif
+                                    </button>
+                                    <span class="font-serif text-sm leading-relaxed {{ $task['done'] ? 'line-through text-ink-muted dark:text-[#9A9688]' : 'text-carbon dark:text-[#F4F3EB]' }}">
+                                        {{ $task['text'] }}
+                                    </span>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <!-- AI Generated Ideas & Key Takeaways -->
             @if ($normalizedIdeas)
@@ -209,7 +253,7 @@
                         <svg class="w-4 h-4 text-vermilion dark:text-vermilion-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
-                        Related Notes (Auto-Linked)
+                        Related Notes &amp; Backlinks
                     </h4>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -223,6 +267,44 @@
                                     {{ $related->summary ?? Str::limit($related->content, 80) }}
                                 </p>
                             </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- Revision History -->
+            @if ($note->revisions->isNotEmpty())
+                <div class="ruled-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule p-6 sm:p-7">
+                    <button type="button" @click="showRevisions = !showRevisions" class="w-full flex items-center justify-between text-left">
+                        <span class="font-sans font-bold text-carbon dark:text-[#F4F3EB] text-base">
+                            Revision History
+                            <span class="font-mono text-xs text-ink-muted dark:text-[#9A9688] ml-1.5 tabular-nums">({{ $note->revisions->count() }})</span>
+                        </span>
+                        <span class="font-mono text-xs uppercase tracking-wider text-vermilion dark:text-vermilion-dark" x-text="showRevisions ? 'Hide' : 'Show'"></span>
+                    </button>
+
+                    <div x-show="showRevisions" x-cloak class="mt-4 pt-4 border-t border-hairline dark:border-desk-rule space-y-3">
+                        @foreach ($note->revisions as $revision)
+                            <div class="p-4 rounded border border-hairline dark:border-desk-rule bg-rag-deep dark:bg-desk-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-ink-muted dark:text-[#9A9688]">
+                                        <span>{{ $revision->created_at?->format('M j, Y · g:i A') }}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-rag dark:bg-desk border border-hairline dark:border-desk-rule uppercase">{{ str_replace('_', ' ', $revision->reason ?? 'snapshot') }}</span>
+                                    </div>
+                                    <div class="font-sans font-semibold text-sm text-carbon dark:text-[#F4F3EB] mt-1 truncate">
+                                        {{ $revision->title ?: 'Untitled Snapshot' }}
+                                    </div>
+                                    <p class="font-serif text-xs text-ink-body dark:text-[#C5C1B4] mt-1 line-clamp-2">
+                                        {{ Str::limit($revision->content, 160) }}
+                                    </p>
+                                </div>
+                                <form action="{{ route('notes.revisions.restore', [$note, $revision]) }}" method="POST" onsubmit="return confirm('Restore this snapshot? Your current version will be saved as a revision first.');" class="shrink-0">
+                                    @csrf
+                                    <button type="submit" class="px-3 py-1.5 rounded border border-brass-border/40 bg-rag dark:bg-desk text-xs font-mono uppercase tracking-wider text-carbon dark:text-[#F4F3EB] hover:border-vermilion hover:text-vermilion transition">
+                                        Restore
+                                    </button>
+                                </form>
+                            </div>
                         @endforeach
                     </div>
                 </div>
