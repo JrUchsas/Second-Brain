@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNotebookRequest;
 use App\Http\Requests\UpdateNotebookRequest;
+use App\Models\Note;
 use App\Models\Notebook;
 use Illuminate\Http\RedirectResponse;
 
@@ -52,6 +53,7 @@ class NotebookController extends Controller
     {
         $this->authorize('delete', $notebook);
 
+        Note::where('notebook_id', $notebook->id)->update(['notebook_id' => null]);
         $notebook->delete();
 
         return redirect()

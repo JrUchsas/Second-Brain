@@ -18,7 +18,7 @@
             <div class="ruled-card rounded-lg border border-[#9E9B8E] dark:border-desk-rule shadow-[0_12px_28px_rgba(24,24,27,0.08)] p-6 sm:p-8">
                 <div class="flex items-center justify-between pb-3 mb-6 border-b border-hairline dark:border-desk-rule font-mono text-[11px] tracking-[0.09em] uppercase text-ink-muted dark:text-[#9A9688]">
                     <span>EDIT NOTE</span>
-                    <span class="text-vermilion dark:text-vermilion-dark font-medium tabular-nums">CARD #{{ str_pad((string) $note->id, 3, '0', STR_PAD_LEFT) }}</span>
+                    <span class="text-vermilion dark:text-vermilion-dark font-medium tabular-nums">CARD #{{ $note->shortCode() }}</span>
                 </div>
 
                 <form method="POST" action="{{ route('notes.update', $note) }}" class="space-y-6">

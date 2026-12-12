@@ -35,7 +35,8 @@ class NoteController extends Controller
         }
 
         if ($activeTag !== '') {
-            $query->whereHas('tags', fn ($q) => $q->where('name', strtolower($activeTag)));
+            $tagIds = Tag::where('name', strtolower($activeTag))->pluck('id')->all();
+            $query->whereIn('tag_ids', $tagIds ?: ['__none__']);
         }
 
         $notes = $query
@@ -49,7 +50,7 @@ class NoteController extends Controller
         return view('notes.index', [
             'notes' => $notes,
             'notebooks' => $notebooks,
-            'activeNotebookId' => $notebookId ? (int) $notebookId : null,
+            'activeNotebookId' => ! empty($notebookId) ? (string) $notebookId : null,
             'activeTag' => $activeTag !== '' ? strtolower($activeTag) : null,
             'searchQuery' => null,
         ]);
@@ -351,7 +352,9 @@ class NoteController extends Controller
                     continue;
                 }
 
-                $pairKey = min($note->id, $linked->id).'_'.max($note->id, $linked->id);
+                $pairKey = strcmp((string) $note->id, (string) $linked->id) <= 0
+                    ? $note->id.'_'.$linked->id
+                    : $linked->id.'_'.$note->id;
                 if (isset($addedLinkPairs[$pairKey])) {
                     continue;
                 }
@@ -438,6 +441,8 @@ class NoteController extends Controller
     {
         $this->authorize('delete', $note);
 
+        $note->tags()->detach();
+        $note->linkedNotes()->detach();
         $note->delete();
 
         return redirect()
@@ -446,23 +451,26 @@ class NoteController extends Controller
     }
 
     /**
-     * Apply SQL LIKE filters across searchable note fields and tags.
+     * Apply text search filters across note fields and matching tags.
      */
     protected function applyLikeSearch(Builder $queryBuilder, string $term): void
     {
+        $matchingTagIds = Tag::where('name', 'like', "%{$term}%")->pluck('id')->all();
+
         $queryBuilder->where('title', 'like', "%{$term}%")
             ->orWhere('summary', 'like', "%{$term}%")
             ->orWhere('content', 'like', "%{$term}%")
-            ->orWhere('ai_ideas', 'like', "%{$term}%")
-            ->orWhereHas('tags', function ($tagQuery) use ($term) {
-                $tagQuery->where('name', 'like', "%{$term}%");
-            });
+            ->orWhere('ai_ideas', 'like', "%{$term}%");
+
+        if (! empty($matchingTagIds)) {
+            $queryBuilder->orWhereIn('tag_ids', $matchingTagIds);
+        }
     }
 
     /**
      * Parse a comma-separated tag list into persisted Tag IDs.
      *
-     * @return list<int>
+     * @return list<int|string>
      */
     protected function parseTagIds(string $rawTags): array
     {

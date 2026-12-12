@@ -3,11 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Facades\DB;
 use Laravel\Scout\Searchable;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Note extends Model
 {
@@ -22,6 +21,8 @@ class Note extends Model
         'ai_ideas',
         'status',
         'is_pinned',
+        'tag_ids',
+        'linked_note_ids',
     ];
 
     /**
@@ -63,7 +64,7 @@ class Note extends Model
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class);
+        return $this->belongsToMany(Tag::class, null, 'note_ids', 'tag_ids');
     }
 
     /**
@@ -73,7 +74,7 @@ class Note extends Model
      */
     public function linkedNotes(): BelongsToMany
     {
-        return $this->belongsToMany(Note::class, 'note_links', 'note_id', 'related_note_id');
+        return $this->belongsToMany(Note::class, null, 'linked_note_ids', 'linked_note_ids');
     }
 
     /**
@@ -86,8 +87,8 @@ class Note extends Model
         $this->loadMissing('tags');
 
         return [
-            'id' => (int) $this->id,
-            'user_id' => (int) $this->user_id,
+            'id' => (string) $this->id,
+            'user_id' => (string) $this->user_id,
             'title' => (string) $this->title,
             'summary' => (string) $this->summary,
             'content' => (string) $this->content,
@@ -97,21 +98,26 @@ class Note extends Model
     }
 
     /**
+     * Format a compact card identifier suffix suitable for ObjectId or numeric keys.
+     */
+    public function shortCode(): string
+    {
+        $raw = (string) $this->id;
+
+        return strlen($raw) > 6
+            ? strtoupper(substr($raw, -6))
+            : str_pad($raw, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Synchronize bidirectional note links for notes sharing at least one tag.
      */
     public function syncBidirectionalLinks(): void
     {
-        $tagIds = $this->tags()->pluck('tags.id')->all();
-        $previousIds = $this->linkedNotes()->pluck('notes.id')->all();
+        $tagIds = array_values(array_filter((array) ($this->tag_ids ?? [])));
 
         if (empty($tagIds)) {
             $this->linkedNotes()->detach();
-            if (! empty($previousIds)) {
-                DB::table('note_links')
-                    ->whereIn('note_id', $previousIds)
-                    ->where('related_note_id', $this->id)
-                    ->delete();
-            }
 
             return;
         }
@@ -119,38 +125,10 @@ class Note extends Model
         $relatedIds = self::query()
             ->where('user_id', $this->user_id)
             ->where('id', '!=', $this->id)
-            ->whereHas('tags', fn ($query) => $query->whereIn('tags.id', $tagIds))
+            ->whereIn('tag_ids', $tagIds)
             ->pluck('id')
             ->all();
 
         $this->linkedNotes()->sync($relatedIds);
-
-        $removedIds = array_diff($previousIds, $relatedIds);
-        if (! empty($removedIds)) {
-            DB::table('note_links')
-                ->whereIn('note_id', $removedIds)
-                ->where('related_note_id', $this->id)
-                ->delete();
-        }
-
-        if (empty($relatedIds)) {
-            return;
-        }
-
-        $existingReciprocalIds = DB::table('note_links')
-            ->whereIn('note_id', $relatedIds)
-            ->where('related_note_id', $this->id)
-            ->pluck('note_id')
-            ->all();
-
-        $missingReciprocalIds = array_diff($relatedIds, $existingReciprocalIds);
-        if (! empty($missingReciprocalIds)) {
-            $rows = array_map(fn ($id) => [
-                'note_id' => $id,
-                'related_note_id' => $this->id,
-            ], $missingReciprocalIds);
-
-            DB::table('note_links')->insert($rows);
-        }
     }
 }

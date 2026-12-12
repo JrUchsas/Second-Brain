@@ -9,7 +9,7 @@
                 </a>
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="font-mono text-xs font-medium tracking-wider text-vermilion dark:text-vermilion-dark tabular-nums">CARD #{{ str_pad((string) $note->id, 3, '0', STR_PAD_LEFT) }}</span>
+                        <span class="font-mono text-xs font-medium tracking-wider text-vermilion dark:text-vermilion-dark tabular-nums">CARD #{{ $note->shortCode() }}</span>
                         <h2 class="font-sans font-bold text-xl text-carbon dark:text-[#F4F3EB] leading-tight">
                             {{ $note->title ?? 'Untitled Note' }}
                         </h2>
@@ -155,7 +155,7 @@
                             </svg>
                             AI Executive Summary
                         </span>
-                        <span class="text-[#9A9688] tabular-nums">CARD #{{ str_pad((string) $note->id, 3, '0', STR_PAD_LEFT) }}</span>
+                        <span class="text-[#9A9688] tabular-nums">CARD #{{ $note->shortCode() }}</span>
                     </div>
                     <p class="font-serif text-[#F4F3EB] leading-relaxed text-[16px]">
                         {{ $note->summary }}
@@ -215,7 +215,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         @foreach ($note->linkedNotes as $related)
                             <a href="{{ route('notes.show', $related) }}" class="p-4 rounded-md border border-hairline dark:border-desk-rule bg-rag dark:bg-desk hover:border-vermilion dark:hover:border-vermilion-dark transition group">
-                                <div class="font-mono text-[11px] text-vermilion dark:text-vermilion-dark tabular-nums mb-1">CARD #{{ str_pad((string) $related->id, 3, '0', STR_PAD_LEFT) }}</div>
+                                <div class="font-mono text-[11px] text-vermilion dark:text-vermilion-dark tabular-nums mb-1">CARD #{{ $related->shortCode() }}</div>
                                 <h5 class="font-sans font-bold text-carbon dark:text-[#F4F3EB] text-sm group-hover:text-vermilion dark:group-hover:text-vermilion-dark transition">
                                     {{ $related->title ?? 'Untitled Note' }}
                                 </h5>

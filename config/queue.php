@@ -35,6 +35,15 @@ return [
             'driver' => 'sync',
         ],
 
+        'mongodb' => [
+            'driver' => 'mongodb',
+            'connection' => env('MONGODB_QUEUE_CONNECTION', 'mongodb'),
+            'collection' => env('MONGODB_QUEUE_COLLECTION', 'jobs'),
+            'queue' => env('DB_QUEUE', 'default'),
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            'after_commit' => false,
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

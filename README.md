@@ -43,8 +43,8 @@
 | :--- | :--- | :--- |
 | **Backend Framework** | Laravel 12 | PHP 8.2+ streamlined application architecture |
 | **Authentication** | Laravel Breeze | Blade & Alpine.js auth scaffolding + password visibility toggles |
-| **Database** | SQLite | File-based relational database with migrations |
-| **Queue Worker** | Database Queue | Asynchronous `AnalyzeNote` enrichment pipeline |
+| **Database** | MongoDB Atlas | Document store via `mongodb/laravel-mongodb` (`ext-mongodb`) |
+| **Queue Worker** | MongoDB Queue | Asynchronous `AnalyzeNote` enrichment background jobs |
 | **Search Engine** | Laravel Scout | Full-text indexing across note titles, summaries, body, and tags |
 | **AI Integration** | OpenAI API / Local NLP | `gpt-4o-mini` structured JSON API with multi-domain NLP fallback |
 | **Knowledge Graph** | Vis.js Network | Interactive 2D physics graph for notes, notebooks, and tags |
@@ -93,9 +93,10 @@ resources/
 ## Getting Started
 
 ### 1. Prerequisites
-- **PHP**: 8.2 or higher (`pdo_sqlite` enabled)
+- **PHP**: 8.2 or higher (`ext-mongodb ^1.21 | ^2.0` enabled)
 - **Composer**: 2.x
 - **Node.js**: 18.x or higher & npm
+- **MongoDB Atlas / MongoDB**: MongoDB URI in `.env` (`MONGODB_URI`, `MONGODB_DATABASE`)
 
 ### 2. Installation Steps
 
@@ -106,17 +107,19 @@ resources/
    ```
 
 2. **Install dependencies, set up `.env`, migrate, and build assets**:
-   ```bash
-   composer run setup
-   ```
-   Or step-by-step:
+   `composer setup` or step-by-step:
    ```bash
    composer install
    npm install
    cp .env.example .env
    php artisan key:generate
-   php artisan migrate
    npm run build
+   ```
+   Configure your MongoDB Atlas URI and database in `.env`:
+   ```env
+   DB_CONNECTION=mongodb
+   MONGODB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/"
+   MONGODB_DATABASE=second_brain
    ```
 
 3. **Set Up OpenAI API Key (Optional)**:
@@ -164,6 +167,21 @@ php vendor/bin/pint --dirty --format agent
 ## Design System
 
 Visual tokens, typography scales, elevation rules, and component specs are documented in [DESIGN.md](DESIGN.md) and [.impeccable/design.json](.impeccable/design.json).
+
+---
+
+## Deploying to Render (Free Tier)
+
+This repository ships with a multi-stage [Dockerfile](Dockerfile), [docker/start.sh](docker/start.sh), [.dockerignore](.dockerignore), and [render.yaml](render.yaml) configured for Render's free Docker Web Service:
+
+1. In **MongoDB Atlas** -> **Security -> Network Access**, add **`0.0.0.0/0`** so Render's dynamic IPs can connect.
+2. Push this repository to GitHub and in **Render** create a **New -> Blueprint** (using `render.yaml`) or a **New -> Web Service** with **Docker** runtime on the **Free** plan.
+3. Set these Environment Variables in Render:
+   - `APP_KEY`: generate locally with `php artisan key:generate --show`
+   - `APP_URL`: your Render URL (e.g. `https://secondbrain-ai.onrender.com`)
+   - `MONGODB_URI`: your MongoDB Atlas `mongodb+srv://...` connection string
+   - `OPENAI_API_KEY`: optional (falls back to the local NLP analyzer if omitted)
+4. Click **Deploy** — Render builds Vite assets + PHP 8.2 + `ext-mongodb` and checks health on `/up`.
 
 ---
 

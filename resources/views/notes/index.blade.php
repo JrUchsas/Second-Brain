@@ -172,7 +172,7 @@
                     @foreach ($notes as $note)
                         <div
                             x-data="{
-                                id: {{ $note->id }},
+                                id: @js((string) $note->id),
                                 status: '{{ $note->status }}',
                                 title: @js($note->title ?? 'Untitled Note'),
                                 summary: @js($note->summary ?? Str::limit($note->content, 140)),
@@ -218,7 +218,7 @@
                             <!-- Card Header Bar -->
                             <div class="px-5 py-3 border-b border-hairline dark:border-desk-rule flex items-center justify-between gap-2 bg-rag/80 dark:bg-desk-card/80">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <span class="font-mono text-[11px] font-medium text-vermilion dark:text-vermilion-dark tabular-nums shrink-0">CARD #{{ str_pad((string) $note->id, 3, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="font-mono text-[11px] font-medium text-vermilion dark:text-vermilion-dark tabular-nums shrink-0">CARD #{{ $note->shortCode() }}</span>
 
                                     <template x-if="status === 'completed'">
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-mono uppercase bg-[#EBF3EC] dark:bg-[#19281D] text-[#1E5631] dark:text-[#78C28B] border border-[#BBD3C0] dark:border-[#2C4A33]">

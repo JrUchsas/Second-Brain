@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -15,7 +15,22 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
-    ->use(RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        if (config('database.default') !== 'mongodb') {
+            return;
+        }
+
+        $connection = DB::connection('mongodb');
+        $databaseName = $connection->getDatabaseName();
+        if ($databaseName !== 'second_brain_test') {
+            throw new RuntimeException("Refusing to reset non-test MongoDB database [{$databaseName}].");
+        }
+
+        $database = $connection->getDatabase();
+        foreach (['users', 'notebooks', 'notes', 'tags', 'password_reset_tokens', 'jobs', 'sessions', 'cache'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    })
     ->in('Feature');
 
 /*

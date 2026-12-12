@@ -165,7 +165,7 @@ it('creates, updates, deletes notebooks and filters notes by notebook', function
     $response->assertSee('Ranked VODs');
 
     $this->actingAs($user)->delete("/notebooks/{$notebook->id}")->assertRedirect('/notes');
-    $this->assertDatabaseMissing('notebooks', ['id' => $notebook->id]);
+    expect(Notebook::find($notebook->id))->toBeNull();
 });
 
 it('prevents attaching or moving a note into another users notebook', function () {
@@ -334,5 +334,5 @@ it('allows user to delete their note', function () {
     $response = $this->actingAs($user)->delete("/notes/{$note->id}");
 
     $response->assertRedirect('/notes');
-    $this->assertDatabaseMissing('notes', ['id' => $note->id]);
+    expect(Note::find($note->id))->toBeNull();
 });
