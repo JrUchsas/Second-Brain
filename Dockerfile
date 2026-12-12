@@ -43,6 +43,7 @@ COPY docker/start.sh /usr/local/bin/start.sh
 
 RUN sed -i 's/\r$//' /usr/local/bin/start.sh \
     && chmod +x /usr/local/bin/start.sh \
+    && rm -f bootstrap/cache/*.php \
     && composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
